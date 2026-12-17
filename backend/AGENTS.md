@@ -146,3 +146,21 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Contexto de Dominio y Convenciones SGA IESNH
+
+- **Alcance implementado:** Slices 1–6 del backend académico + adaptaciones de Fase 1 para el portal Next.js (**Opción A** docente: cierre de cursadas y tribunales de mesas en `DocenteController` / `MesaDocenteService`; `AgendaAlumnoService`; `PerfilCooldownService` con bloqueo de 21 días y `foto_perfil`; `ActaVolante` institucional).
+- **Catálogo de carreras, materias y correlativas:**
+  - `CarrerasOdijSeeder` crea las **19 carreras** activas de ODIJ con su `PlanEstudio` (`Plan Vigente`) y 3 `Modulo` (`1° Año`, `2° Año`, `3° Año`).
+  - `MateriasCarrerasSeeder` lee `database/seeders/data/materias_carreras_iesnh.json` y hace `updateOrCreate` idempotente de **449 materias**, **662 correlativas** y **52 prácticas profesionales** (`es_practica_profesional = true`). Registrado en `DatabaseSeeder` justo después de `CarrerasOdijSeeder`.
+  - **Semántica de correlativas (`EvaluadorCorrelativasService`):** `condicion = 'regular'` exige regularidad vigente para cursar y siempre exige aprobación para rendir examen final; `condicion = 'aprobada'` exige aprobación incluso para cursar.
+- **Aprovisionamiento de cuentas SGA:**
+  - Centralizado en `App\Actions\Auth\AprovisionarCuentaSgaAction` (`paraAlumno`, `paraDocente`, `blanquearClaveAlDni`): normaliza el DNI sin puntos, crea/vincula `User` (`userName = dni`, clave `= dni`, `must_change_password = true`, email válido no duplicado o placeholder `@alumnos.iesnh.local` / `@docentes.iesnh.local`), asigna el rol Spatie y vincula `user_id`.
+  - Integrado automáticamente en `CreateAlumno::afterCreate()` y `CreateDocente::afterCreate()`, más la columna `Cuenta SGA` y acciones **Generar cuenta SGA** / **Blanquear clave al DNI** (`App\Filament\Actions\SgaAccountActions`) en `AlumnosTable`, `EditAlumno`, `DocentesTable` y `EditDocente`.
+  - Comando CLI idempotente para registros existentes sin usuario: `php artisan sga:aprovisionar-cuentas`.
+  - `AuthController::login()` busca por `userName` exacto, `LOWER(email)` insensible a mayúsculas o DNI sin puntos.
+  - **Regla de aislamiento:** No mover la creación automática de `User` dentro de `AlumnoObserver::created()`; muchos tests crean `Alumno::factory()->create()` de forma aislada.
+- **Trampas conocidas para agentes (Pitfalls):**
+  - En closures de `Filament\Actions\Action`, el parámetro `$action` inyecta la propia instancia de Filament `Action`. Resolver clases de dominio con `app(...)` o usar un nombre de parámetro distinto.
+  - En tests Pest que combinan `actingAs($admin)` (guard `web` para Filament) con requests API con token Bearer (`auth:sanctum`), ejecutar `auth()->guard('web')->logout()` antes del llamado API, ya que `config/sanctum.php` evalúa `'guard' => ['web']` antes del Bearer token.
+  - En Windows con Laravel Herd, usar `C:\Users\jv176\.config\herd\bin\php84\php.exe` y pasar `-d memory_limit=512M` al ejecutar `vendor/bin/pest`.

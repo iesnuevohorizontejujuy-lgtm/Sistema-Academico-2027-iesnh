@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'actas_disk' => env('ACTAS_DISK', 'actas'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -34,6 +36,14 @@ return [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'actas' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/actas'),
+            'visibility' => 'private',
             'throw' => false,
             'report' => false,
         ],

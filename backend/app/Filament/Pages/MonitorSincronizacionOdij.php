@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Actions\Integraciones\ProgramarSincronizacionOdijAction;
+use App\Models\OdijSincronizacion;
+use App\Models\User;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
+use UnitEnum;
+
+class MonitorSincronizacionOdij extends Page implements HasTable
+{
+    use InteractsWithTable;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPath;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Integraciones';
+
+    protected static ?string $navigationLabel = 'Sincronización ODIJ';
+
+    protected static ?string $title = 'Monitor de Sincronización ODIJ';
+
+    protected string $view = 'filament.pages.monitor-sincronizacion-odij';
+
+    public static function canAccess(): bool
+    {
+        return Auth::user()?->can('integraciones.odij.sync') ?? false;
+    }
+
+    /**
+     * @return list<Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('programarSincronizacion')
+                ->label('Nueva Sincronización ODIJ')
+                ->icon(Heroicon::OutlinedPlay)
+                ->authorize(fn (): bool => Auth::user()?->can('integraciones.odij.sync') ?? false)
+                ->schema([
+                    TextInput::make('dni')
+                        ->label('DNI puntual (opcional)')
+                        ->maxLength(20),
+                    TextInput::make('periodo_desde')
+                        ->label('Período desde')
+                        ->numeric()
+                        ->default((int) date('Y') - 1)
+                        ->minValue(2020)
+                        ->maxValue(2100),
+                    TextInput::make('periodo_hasta')
+                        ->label('Período hasta')
+                        ->numeric()
+                        ->default((int) date('Y') + 1)
+                        ->minValue(2020)
+                        ->maxValue(2100),
+                    TextInput::make('carrera')
+                        ->label('Filtrar carrera (opcional)')
+                        ->maxLength(255),
+                    Toggle::make('sync_carreras')
+                        ->label('Sincronizar catálogo de carreras desde /carreras antes de importar')
+                        ->default(false),
+                ])
+                ->action(function (array $data, ProgramarSincronizacionOdijAction $programarAction): void {
+                    $actor = Auth::user();
+                    $filtros = array_filter([
+                        'dni' => $data['dni'] ?? null,
+                        'periodo_desde' => $data['periodo_desde'] ?? null,
+                        'periodo_hasta' => $data['periodo_hasta'] ?? null,
+                        'carrera' => $data['carrera'] ?? null,
+                        'sync_carreras' => (bool) ($data['sync_carreras'] ?? false),
+                    ], fn (mixed $value): bool => $value !== null && $value !== '' && $value !== false);
+
+                    $sincronizacion = $programarAction->handle(
+                        filtros: $filtros,
+                        actor: $actor instanceof User ? $actor : null,
+                        tipoOperacion: ! empty($filtros['dni']) ? 'puntual_dni' : 'masiva',
+                    );
+
+                    Notification::make()
+                        ->title("Sincronización #{$sincronizacion->id} encolada")
+                        ->success()
+                        ->send();
+                }),
+        ];
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->query(
+                OdijSincronizacion::query()
+                    ->with('iniciadoPor')
+                    ->withCount('eventos')
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id'),
+            )
+            ->columns([
+                TextColumn::make('id')
+                    ->label('#')
+                    ->sortable(),
+                TextColumn::make('tipo_operacion')
+                    ->label('Tipo'),
+                TextColumn::make('estado')
+                    ->label('Estado')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'completado' => 'success',
+                        'procesando' => 'warning',
+                        'fallido' => 'danger',
+                        default => 'gray',
+                    }),
+                TextColumn::make('progreso_actual')
+                    ->label('Progreso')
+                    ->formatStateUsing(fn (mixed $state, OdijSincronizacion $record): string => "{$record->progreso_actual} / {$record->progreso_total} págs."),
+                TextColumn::make('eventos_count')
+                    ->label('Eventos'),
+                TextColumn::make('iniciadoPor.name')
+                    ->label('Iniciado por')
+                    ->placeholder('CLI / Sistema'),
+                TextColumn::make('created_at')
+                    ->label('Creado')
+                    ->dateTime('d/m/Y H:i'),
+            ])
+            ->recordActions([
+                Action::make('verEventos')
+                    ->label('Ver eventos')
+                    ->icon(Heroicon::OutlinedDocumentText)
+                    ->modalHeading(fn (OdijSincronizacion $record): string => "Eventos de sincronización #{$record->id}")
+                    ->modalSubmitAction(false)
+                    ->modalContent(function (OdijSincronizacion $record): View {
+                        $eventos = $record->eventos()->limit(50)->get();
+
+                        return view('filament.pages.partials.odij-eventos-modal', [
+                            'eventos' => $eventos,
+                        ]);
+                    }),
+            ]);
+    }
+}

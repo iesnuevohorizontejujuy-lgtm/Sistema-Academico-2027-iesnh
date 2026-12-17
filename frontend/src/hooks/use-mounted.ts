@@ -1,0 +1,7 @@
+import { useSyncExternalStore } from 'react';
+
+const subscribe = () => () => undefined;
+
+export function useMounted() {
+    return useSyncExternalStore(subscribe, () => true, () => false);
+}
