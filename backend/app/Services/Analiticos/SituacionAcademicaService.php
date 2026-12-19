@@ -123,6 +123,7 @@ class SituacionAcademicaService
                     'codigo' => $materia->codigo,
                     'nombre' => $materia->nombre,
                     'anio' => $materia->anio,
+                    'regimen' => $materia->regimen?->label(),
                     'estado_academico' => $estadoAcademico,
                     'condicion_final' => $analitico?->condicion_final,
                     'nota_final' => $analitico?->nota_final !== null ? (float) $analitico->nota_final : null,

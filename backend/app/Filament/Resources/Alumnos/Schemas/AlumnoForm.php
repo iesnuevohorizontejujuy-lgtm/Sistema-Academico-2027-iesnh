@@ -15,6 +15,7 @@ class AlumnoForm
         return $schema
             ->components([
                 Section::make('Datos Identificatorios')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('dni')
@@ -48,27 +49,10 @@ class AlumnoForm
                             ->options([
                                 'activo' => 'Activo',
                                 'egresado' => 'Egresado',
-                                'inactivo' => 'Inactivo',
+                                'inactivo' => 'Baja',
                             ])
                             ->default('activo')
                             ->required(),
-                    ]),
-                Section::make('Domicilio y Contacto')
-                    ->columns(2)
-                    ->schema([
-                        Select::make('localidad_id')
-                            ->label('Localidad')
-                            ->relationship('localidad', 'nombre')
-                            ->searchable()
-                            ->preload(),
-                        TextInput::make('domicilio')
-                            ->label('Domicilio')
-                            ->maxLength(255),
-                        TextInput::make('anio_egreso')
-                            ->label('Año de egreso secundario')
-                            ->numeric()
-                            ->minValue(1950)
-                            ->maxValue(2100),
                     ]),
             ]);
     }

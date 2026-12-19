@@ -84,15 +84,19 @@ class OdijAlumnoImportService
     /**
      * @param  array{
      *     dni?: string|null,
+     *     nombre?: string|null,
+     *     search?: string|null,
      *     carrera?: string|null,
      *     periodo_desde?: int|string|null,
      *     periodo_hasta?: int|string|null,
      *     turno?: string|null,
      *     sync_carreras?: bool
      * }  $filtros
+     * @param  (callable(int, int): void)|null  $progreso
      * @return array{
      *     paginas_procesadas: int,
      *     total_alumnos_leidos: int,
+     *     alumnos_por_periodo: array<int, int>,
      *     creados: int,
      *     actualizados: int,
      *     omitidos: int,
@@ -108,10 +112,12 @@ class OdijAlumnoImportService
         array $filtros = [],
         bool $dryRun = false,
         ?OdijSincronizacion $sincronizacion = null,
+        ?callable $progreso = null,
     ): array {
         $estadisticas = [
             'paginas_procesadas' => 0,
             'total_alumnos_leidos' => 0,
+            'alumnos_por_periodo' => [2024 => 0, 2025 => 0, 2026 => 0],
             'creados' => 0,
             'actualizados' => 0,
             'omitidos' => 0,
@@ -129,14 +135,18 @@ class OdijAlumnoImportService
         }
 
         $page = 1;
+        $alumnosPorPeriodo = [2024 => [], 2025 => [], 2026 => []];
         $lastPage = 1;
-        $apiFilters = array_filter([
-            'dni' => $filtros['dni'] ?? null,
-        ], fn (mixed $value): bool => $value !== null && $value !== '');
+        $apiFilters = array_intersect_key($filtros, array_flip(['dni', 'nombre', 'search']));
 
         do {
             $response = $this->client->fetchAlumnosPage($page, $apiFilters);
+            $pageReceivedAt = hrtime(true);
             $lastPage = max($lastPage, $response['last_page']);
+
+            if ($page === 1 && $progreso !== null) {
+                $progreso(0, $lastPage);
+            }
 
             if ($sincronizacion !== null && $sincronizacion->progreso_total === 0) {
                 $sincronizacion->update(['progreso_total' => $lastPage]);
@@ -146,6 +156,13 @@ class OdijAlumnoImportService
                 $estadisticas['total_alumnos_leidos']++;
 
                 $resultado = $this->sincronizarAlumnoAction->handle($payloadAlumno, $filtros, $dryRun);
+
+                foreach ($resultado['periodos_encontrados'] as $periodo) {
+                    if (isset($alumnosPorPeriodo[$periodo])) {
+                        $alumnosPorPeriodo[$periodo][$resultado['dni']] = true;
+                        $estadisticas['alumnos_por_periodo'][$periodo] = count($alumnosPorPeriodo[$periodo]);
+                    }
+                }
 
                 match ($resultado['status']) {
                     'creado' => $estadisticas['creados']++,
@@ -188,10 +205,14 @@ class OdijAlumnoImportService
                 ]);
             }
 
+            if ($progreso !== null) {
+                $progreso($page, $lastPage);
+            }
+
             $page++;
 
             if ($page <= $lastPage) {
-                $this->client->pauseBetweenPages();
+                $this->client->pauseBetweenPages($pageReceivedAt);
             }
         } while ($page <= $lastPage);
 

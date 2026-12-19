@@ -2,63 +2,69 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Certificado Analítico</title>
+    <title>Constancia analítica</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #111827; }
-        .header { border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 12px; }
-        .title { font-size: 15px; font-weight: bold; }
-        .meta { margin-bottom: 12px; line-height: 1.45; }
-        .modulo-title { margin-top: 12px; font-size: 12px; font-weight: bold; background: #e5e7eb; padding: 4px 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-        th, td { border: 1px solid #d1d5db; padding: 5px 6px; text-align: left; }
-        th { background-color: #f9fafb; font-size: 10px; }
-        .summary { margin-top: 14px; border-top: 1px solid #9ca3af; padding-top: 8px; }
+        @page { margin: 1.5cm; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #111; line-height: 1.4; }
+        .header-table { width: 102%; border: none; margin-bottom: 20px; table-layout: fixed; }
+        .header-table td { border: none; padding: 0; vertical-align: middle; }
+        .header-logo { width: 75px; }
+        .header-instituto { font-size: 10px; font-weight: bold; color: #1a4a8a; text-transform: uppercase; margin: 0; text-align: center; white-space: nowrap; }
+        .constancia-analitica { margin: 4px 0 0; font-size: 10px; font-weight: bold; text-transform: uppercase; text-align: center; color: #333; }
+        .header-subtitulo { font-size: 9px; color: #555; margin-top: 3px; }
+        .header-detalle { padding-left: 15px !important; text-align: right; }
+        .meta { margin-bottom: 15px; padding: 10px 0; border-top: 1px solid #ccc; border-bottom: 2px solid #000; }
+        table.datos { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        table.datos th, table.datos td { border: 1px solid #666; padding: 5px; }
+        table.datos th { background: #f2f2f2; text-align: center; font-weight: bold; text-transform: uppercase; font-size: 9px; }
+        .separador-modulo td { border-top: 3px solid #000 !important; }
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+        .footer-text { margin-top: 65px; font-size: 10px; font-style: italic; text-align: right; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="title">IES Nuevo Horizonte — Historial Académico / Certificado Analítico</div>
-        <div>Emitido: {{ $emitidoEn }}</div>
-    </div>
+    <table class="header-table">
+        <tr>
+            <td width="105"><img src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('iesnhLogo2.png'))) }}" class="header-logo" alt="Logo"></td>
+            <td><div class="header-instituto">Instituto de Educación Superior Nuevo Horizonte</div><p class="constancia-analitica">Constancia analítica</p></td>
+            <td width="105" class="header-detalle"><div class="header-subtitulo">S. S. de Jujuy, Jujuy, Argentina</div><div class="header-subtitulo">Res. Min. N° 2730-E/S-23</div></td>
+        </tr>
+    </table>
 
     @if($situacion['carrera'])
         <div class="meta">
-            <div><strong>Estudiante:</strong> {{ $situacion['alumno']['apellido'] }}, {{ $situacion['alumno']['nombre'] }} · DNI {{ $situacion['alumno']['dni'] }}</div>
-            <div><strong>Carrera:</strong> {{ $situacion['carrera']['nombre'] }}</div>
-            <div><strong>Plan de Estudios:</strong> {{ $situacion['carrera']['plan_nombre'] }} (Cohorte {{ $situacion['carrera']['cohorte'] }})</div>
+            <strong>ALUMNO:</strong> {{ mb_strtoupper($situacion['alumno']['apellido']) }}, {{ mb_strtoupper($situacion['alumno']['nombre']) }}<br>
+            <strong>D.N.I.:</strong> {{ $situacion['alumno']['dni'] }}<br>
+            <strong>FECHA DE EMISIÓN:</strong> {{ \Illuminate\Support\Carbon::createFromFormat('d/m/Y H:i', $emitidoEn)->format('d/m/Y') }}
         </div>
 
-        @foreach($situacion['modulos'] as $modulo)
-            <div class="modulo-title">{{ $modulo['nombre'] }}</div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Materia</th>
-                        <th>Condición</th>
-                        <th>Nota</th>
-                        <th>Fecha</th>
-                        <th>Libro / Folio</th>
-                    </tr>
-                </thead>
-                <tbody>
+        <h3 style="margin: 10px 0 5px; color: #1a4a8a;">Carrera: {{ $situacion['carrera']['nombre'] }}</h3>
+        <table class="datos">
+            <thead>
+                <tr><th width="4%">N°</th><th>Espacio curricular</th><th width="12%">Régimen</th><th width="8%">Nota</th><th width="12%">Fecha</th><th width="14%">Condición</th><th width="18%">Equivalencia</th></tr>
+            </thead>
+            <tbody>
+                @php($contador = 1)
+                @foreach($situacion['modulos'] as $modulo)
                     @foreach($modulo['materias'] as $materia)
-                        <tr>
-                            <td>{{ $materia['nombre'] }}</td>
-                            <td>{{ $materia['condicion_final'] ?? strtoupper($materia['estado_academico']) }}</td>
-                            <td>{{ $materia['nota_final'] !== null ? number_format((float) $materia['nota_final'], 2, ',', '.') : '-' }}</td>
-                            <td>{{ $materia['fecha_nota_final'] ?? '-' }}</td>
-                            <td>{{ trim(($materia['libro'] ?? '').' / '.($materia['folio'] ?? ''), ' /') ?: '-' }}</td>
+                        <tr class="{{ $loop->first && $contador > 1 ? 'separador-modulo' : '' }}">
+                            <td class="center">{{ $contador++ }}</td>
+                            <td style="text-transform: uppercase;">{{ $materia['nombre'] }}</td>
+                            <td class="center">{{ mb_strtoupper($materia['regimen'] ?? '-') }}</td>
+                            <td class="center bold">{{ $materia['nota_final'] !== null ? number_format((float) $materia['nota_final'], 2, ',', '.') : '-' }}</td>
+                            <td class="center">{{ $materia['fecha_nota_final'] ? \Illuminate\Support\Carbon::parse($materia['fecha_nota_final'])->format('d/m/Y') : '-' }}</td>
+                            <td class="center">{{ mb_strtoupper($materia['condicion_final'] ?? 'Adeuda') }}</td>
+                            <td class="center">-</td>
                         </tr>
                     @endforeach
-                </tbody>
-            </table>
-        @endforeach
+                @endforeach
+            </tbody>
+        </table>
 
-        <div class="summary">
-            <strong>Resumen:</strong>
-            Aprobadas {{ $situacion['resumen']['aprobadas'] }} de {{ $situacion['resumen']['total_materias'] }}
-            ({{ $situacion['resumen']['porcentaje_avance'] }}%)
-            · Promedio: {{ $situacion['resumen']['promedio'] !== null ? number_format((float) $situacion['resumen']['promedio'], 2, ',', '.') : 'S/D' }}
+        <div class="footer-text">
+            @php($fechaEmision = \Illuminate\Support\Carbon::createFromFormat('d/m/Y H:i', $emitidoEn)->locale('es'))
+            Certificado extendido en la ciudad de San Salvador de Jujuy, a los {{ $fechaEmision->format('d') }} días del mes de {{ $fechaEmision->translatedFormat('F') }} de {{ $fechaEmision->format('Y') }}.
         </div>
     @else
         <p>No se encontró plan de estudios asociado para emitir el certificado analítico.</p>

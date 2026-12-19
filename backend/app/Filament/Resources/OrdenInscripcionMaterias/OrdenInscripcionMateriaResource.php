@@ -22,6 +22,8 @@ class OrdenInscripcionMateriaResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Inscripciones Materias';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $modelLabel = 'Orden de Inscripción';
 
     protected static ?string $pluralModelLabel = 'Órdenes de Inscripción';

@@ -2,6 +2,7 @@
 
 use App\Actions\Integraciones\ProgramarSincronizacionOdijAction;
 use App\Filament\Pages\MonitorSincronizacionOdij;
+use App\Filament\Resources\Alumnos\Pages\BuscarAlumnoOdij;
 use App\Filament\Resources\OdijCarreraEquivalencias\Pages\CreateOdijCarreraEquivalencia;
 use App\Filament\Resources\OdijCarreraEquivalencias\Pages\ListOdijCarreraEquivalencias;
 use App\Jobs\SincronizarAlumnosOdijJob;
@@ -11,6 +12,7 @@ use App\Models\OdijCarreraEquivalencia;
 use App\Models\OdijSincronizacion;
 use App\Models\OdijSincronizacionEvento;
 use App\Models\User;
+use App\Services\External\OdijAlumnoImportService;
 use App\Support\BackendRoleAssignments;
 use Database\Seeders\BackendAccessSeeder;
 use Database\Seeders\CarrerasOdijSeeder;
@@ -26,10 +28,137 @@ beforeEach(function (): void {
     ]);
 });
 
+it('busca alumnos de ODIJ con búsqueda general y pagina sin importarlos', function (string $termino): void {
+    $this->actingAs(User::factory()->create()->assignRole(BackendRoleAssignments::ROLE_SUPERADMIN));
+    config()->set('services.asocodij.base_url', 'https://asocodij.test/api/v1');
+    config()->set('services.asocodij.token', 'test-token');
+    Http::preventStrayRequests();
+    Http::fake(function ($request) use ($termino) {
+        if (isset($request['search'])) {
+            expect($request['search'])->toBe($termino);
+        }
+
+        $pagina = (int) $request['page'];
+
+        return Http::response([
+            'data' => [[
+                'dni' => $pagina === 1 ? '40111222' : '40999888',
+                'nombre_completo' => $pagina === 1 ? 'PRUEBA, ANA' : 'PRUEBA, LUIS',
+                'inscripciones' => [['carrera' => 'Software', 'curso' => '2° Año', 'periodo' => '2026']],
+            ]],
+            'current_page' => $pagina,
+            'last_page' => 2,
+            'total' => 2,
+        ]);
+    });
+
+    $local = Alumno::factory()->create(['dni' => '40111222']);
+    $cantidadInicial = Alumno::query()->count();
+
+    Livewire::test(BuscarAlumnoOdij::class)
+        ->assertSee('Alumnos de ODIJ')
+        ->assertSee('PRUEBA, ANA')
+        ->set('termino', $termino)
+        ->call('buscar')
+        ->assertSee('PRUEBA, ANA')
+        ->assertSee('Software')
+        ->assertSee('Ver ficha')
+        ->assertSee((string) $local->id)
+        ->assertSet('total', 2)
+        ->call('cambiarPagina', 2)
+        ->assertSee('PRUEBA, LUIS')
+        ->assertSee('No registrado')
+        ->assertDontSee('PRUEBA, ANA');
+
+    expect(Alumno::query()->count())->toBe($cantidadInicial);
+    Http::assertSentCount(3);
+    Http::assertSent(fn ($request): bool => ! isset($request['search']) && (int) $request['page'] === 1);
+})->with(['40111222', 'Ana', 'Prueba']);
+
+it('amplía la búsqueda al último término y mantiene ese filtro al paginar', function (): void {
+    $this->actingAs(User::factory()->create()->assignRole(BackendRoleAssignments::ROLE_SUPERADMIN));
+    config()->set('services.asocodij.base_url', 'https://asocodij.test/api/v1');
+    config()->set('services.asocodij.token', 'test-token');
+    Http::preventStrayRequests();
+    Http::fake(function ($request) {
+        $termino = $request['search'] ?? '';
+        $pagina = (int) $request['page'];
+
+        return Http::response([
+            'data' => $termino === 'Nicolas Velasquez' ? [] : [[
+                'dni' => $pagina === 1 ? '40111222' : '40999888',
+                'nombre_completo' => $pagina === 1 ? 'VELASQUEZ, NICOLAS' : 'VELASQUEZ, ANA',
+                'inscripciones' => [],
+            ]],
+            'current_page' => $pagina,
+            'last_page' => $termino === 'Velasquez' ? 2 : 1,
+            'total' => $termino === 'Velasquez' ? 2 : 0,
+        ]);
+    });
+
+    Livewire::test(BuscarAlumnoOdij::class)
+        ->set('termino', 'Nicolas Velasquez')
+        ->call('buscar')
+        ->assertSee('VELASQUEZ, NICOLAS')
+        ->assertSee('Mostramos los resultados para')
+        ->call('cambiarPagina', 2)
+        ->assertSee('VELASQUEZ, ANA');
+
+    Http::assertSentCount(4);
+    Http::assertSent(fn ($request): bool => $request['search'] === 'Velasquez' && (int) $request['page'] === 2);
+});
+
+it('restringe la búsqueda de ODIJ y muestra un error si la API no responde', function (): void {
+    $usuario = User::factory()->create()->givePermissionTo('alumnos.view');
+    $this->actingAs($usuario);
+    Livewire::test(BuscarAlumnoOdij::class)->assertForbidden();
+
+    $this->actingAs(User::factory()->create()->assignRole(BackendRoleAssignments::ROLE_SUPERADMIN));
+    config()->set('services.asocodij.base_url', 'https://asocodij.test/api/v1');
+    config()->set('services.asocodij.token', 'test-token');
+    Http::fake(['https://asocodij.test/*' => Http::response([], 401)]);
+
+    Livewire::test(BuscarAlumnoOdij::class)
+        ->set('termino', 'Ana')
+        ->call('buscar')
+        ->assertSee('No se pudo consultar ODIJ');
+});
+
+it('informa el avance por página durante una simulación sin guardar alumnos', function (): void {
+    config()->set('services.asocodij.base_url', 'https://asocodij.test/api/v1');
+    config()->set('services.asocodij.token', 'test-token');
+    config()->set('services.asocodij.page_delay_ms', 0);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://asocodij.test/api/v1/alumnos?page=1' => Http::response([
+            'data' => [],
+            'meta' => ['current_page' => 1, 'last_page' => 2],
+        ]),
+        'https://asocodij.test/api/v1/alumnos?page=2' => Http::response([
+            'data' => [],
+            'meta' => ['current_page' => 2, 'last_page' => 2],
+        ]),
+    ]);
+
+    $avance = [];
+    $cantidadInicial = Alumno::query()->count();
+    $resultado = app(OdijAlumnoImportService::class)->importar(
+        dryRun: true,
+        progreso: function (int $pagina, int $total) use (&$avance): void {
+            $avance[] = [$pagina, $total];
+        },
+    );
+
+    expect($avance)->toBe([[0, 2], [1, 2], [2, 2]])
+        ->and($resultado['paginas_procesadas'])->toBe(2)
+        ->and(Alumno::query()->count())->toBe($cantidadInicial);
+});
+
 it('ejecuta comando sga:import-odij recorriendo múltiples páginas y registrando advertencias', function (): void {
     config()->set('services.asocodij.base_url', 'https://asocodij.test/api/v1');
     config()->set('services.asocodij.token', 'test-token');
-    config()->set('services.asocodij.page_delay_ms', 10);
+    config()->set('services.asocodij.page_delay_ms', 10000);
 
     Http::preventStrayRequests();
     Sleep::fake();
@@ -93,6 +222,31 @@ it('ejecuta comando sga:import-odij recorriendo múltiples páginas y registrand
     expect(Alumno::query()->where('dni', '41000002')->exists())->toBeFalse();
     Sleep::assertSleptTimes(1);
 });
+
+it('envía los filtros de búsqueda del comando a ODIJ sin recorrer el catálogo', function (string $filter, string $term): void {
+    config()->set('services.asocodij.base_url', 'https://asocodij.test/api/v1');
+    config()->set('services.asocodij.token', 'test-token');
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://asocodij.test/api/v1/alumnos?page=1&'.$filter.'='.rawurlencode($term) => Http::response([
+            'data' => [],
+            'meta' => ['current_page' => 1, 'last_page' => 1, 'total' => 0],
+        ]),
+    ]);
+
+    $this->artisan('sga:import-odij', [
+        '--'.$filter => $term,
+        '--periodo-desde' => '2024',
+        '--periodo-hasta' => '2026',
+        '--dry-run' => true,
+    ])->assertSuccessful();
+
+    Http::assertSentCount(1);
+})->with([
+    ['nombre', 'Sofia'],
+    ['search', 'Alonso'],
+]);
 
 it('programa y ejecuta SincronizarAlumnosOdijJob con seguimiento y manejo de fallos', function (): void {
     Queue::fake([SincronizarAlumnosOdijJob::class]);

@@ -35,9 +35,6 @@ class MateriasTable
                 TextColumn::make('regimen_aprobacion')
                     ->label('Aprobación')
                     ->formatStateUsing(fn (mixed $state): string => $state instanceof RegimenAprobacion ? $state->label() : (string) $state),
-                IconColumn::make('es_practica_profesional')
-                    ->label('Práctica Prof.')
-                    ->boolean(),
                 IconColumn::make('activa')
                     ->label('Activa')
                     ->boolean(),

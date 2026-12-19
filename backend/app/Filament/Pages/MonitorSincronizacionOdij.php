@@ -53,6 +53,12 @@ class MonitorSincronizacionOdij extends Page implements HasTable
                     TextInput::make('dni')
                         ->label('DNI puntual (opcional)')
                         ->maxLength(20),
+                    TextInput::make('nombre')
+                        ->label('Nombre en ODIJ (opcional)')
+                        ->maxLength(255),
+                    TextInput::make('search')
+                        ->label('Búsqueda general en ODIJ (opcional)')
+                        ->maxLength(255),
                     TextInput::make('periodo_desde')
                         ->label('Período desde')
                         ->numeric()
@@ -76,6 +82,8 @@ class MonitorSincronizacionOdij extends Page implements HasTable
                     $actor = Auth::user();
                     $filtros = array_filter([
                         'dni' => $data['dni'] ?? null,
+                        'nombre' => $data['nombre'] ?? null,
+                        'search' => $data['search'] ?? null,
                         'periodo_desde' => $data['periodo_desde'] ?? null,
                         'periodo_hasta' => $data['periodo_hasta'] ?? null,
                         'carrera' => $data['carrera'] ?? null,

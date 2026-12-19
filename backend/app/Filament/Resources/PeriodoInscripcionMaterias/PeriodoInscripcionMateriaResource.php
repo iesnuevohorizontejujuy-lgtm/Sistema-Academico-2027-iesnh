@@ -25,6 +25,8 @@ class PeriodoInscripcionMateriaResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Inscripciones Materias';
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $modelLabel = 'Período de Inscripción';
 
     protected static ?string $pluralModelLabel = 'Períodos de Inscripción';

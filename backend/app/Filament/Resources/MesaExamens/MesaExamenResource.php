@@ -26,6 +26,8 @@ class MesaExamenResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Mesas y Actas';
 
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $modelLabel = 'Mesa de Examen';
 
     protected static ?string $pluralModelLabel = 'Mesas de Examen';

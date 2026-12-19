@@ -26,6 +26,8 @@ class CarreraResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Académico';
 
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $modelLabel = 'Carrera';
 
     protected static ?string $pluralModelLabel = 'Carreras';

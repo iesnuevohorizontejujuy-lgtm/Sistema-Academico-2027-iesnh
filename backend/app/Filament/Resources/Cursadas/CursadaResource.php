@@ -22,6 +22,8 @@ class CursadaResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Estudiantes';
 
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $modelLabel = 'Cursada';
 
     protected static ?string $pluralModelLabel = 'Cursadas';

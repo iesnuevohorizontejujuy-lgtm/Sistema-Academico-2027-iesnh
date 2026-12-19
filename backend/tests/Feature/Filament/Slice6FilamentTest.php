@@ -26,6 +26,7 @@ use Database\Seeders\CarrerasOdijSeeder;
 use Database\Seeders\ConfiguracionAcademicaSeeder;
 use Database\Seeders\TiposTramiteSeeder;
 use Filament\Actions\Testing\TestAction;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 
@@ -37,6 +38,35 @@ beforeEach(function (): void {
         ConfiguracionAcademicaSeeder::class,
     ]);
 });
+
+it('limita y confirma el cambio de estado desde el listado de alumnos', function (string $estadoInicial, bool $activar, bool $puedeEditar, string $estadoFinal, ?string $notificacion): void {
+    $usuario = User::factory()->create();
+    if ($puedeEditar) {
+        $usuario->assignRole(BackendRoleAssignments::ROLE_PRECEPTOR);
+    } else {
+        $usuario->givePermissionTo('alumnos.view');
+    }
+    $this->actingAs($usuario);
+    $alumno = Alumno::factory()->create(['estado' => $estadoInicial]);
+
+    Livewire::test(ListAlumnos::class)
+        ->call('updateTableColumnState', 'esta_activo', (string) $alumno->getKey(), $activar)
+        ->assertOk();
+
+    expect($alumno->refresh()->estado)->toBe($estadoFinal);
+
+    if ($notificacion === null) {
+        Notification::assertNotNotified();
+    } else {
+        Notification::assertNotified($notificacion);
+    }
+})->with([
+    'dar de baja' => ['activo', false, true, 'inactivo', 'Alumno dado de baja'],
+    'reactivar' => ['inactivo', true, true, 'activo', 'Alumno reactivado'],
+    'preservar egreso' => ['egresado', true, true, 'egresado', null],
+    'permiso de solo lectura' => ['activo', false, false, 'activo', null],
+    'conservar un estado ya guardado' => ['activo', true, true, 'activo', null],
+]);
 
 it('permite a preceptor gestionar alumnos, verificar documentos, cambiar carrera, docentes y trámites', function (): void {
     $preceptor = User::factory()->create();

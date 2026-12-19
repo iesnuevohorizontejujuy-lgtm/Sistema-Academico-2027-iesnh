@@ -35,6 +35,8 @@ class ActasVolantesPage extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = 'Mesas y Actas';
 
+    protected static ?int $navigationSort = 4;
+
     protected static ?string $navigationLabel = 'Actas Volantes';
 
     protected static ?string $title = 'Actas Volantes de Examen';

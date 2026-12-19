@@ -24,6 +24,8 @@ class MateriaResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Académico';
 
+    protected static ?int $navigationSort = 4;
+
     protected static ?string $modelLabel = 'Materia';
 
     protected static ?string $pluralModelLabel = 'Materias';

@@ -61,7 +61,7 @@ class AsocodijAlumnosClient
 
         $currentPage = (int) ($payload['meta']['current_page'] ?? $payload['current_page'] ?? $page);
         $lastPage = $this->resolveLastPage($payload, $currentPage);
-        $total = isset($payload['meta']['total']) ? (int) $payload['meta']['total'] : null;
+        $total = $payload['meta']['total'] ?? $payload['total'] ?? null;
 
         /** @var list<array<string, mixed>> $data */
         $data = array_values(array_filter((array) ($payload['data'] ?? []), 'is_array'));
@@ -70,7 +70,7 @@ class AsocodijAlumnosClient
             'data' => $data,
             'current_page' => $currentPage,
             'last_page' => $lastPage,
-            'total' => $total,
+            'total' => is_numeric($total) ? (int) $total : null,
         ];
     }
 
@@ -97,10 +97,13 @@ class AsocodijAlumnosClient
         return $result;
     }
 
-    public function pauseBetweenPages(): void
+    public function pauseBetweenPages(int $pageReceivedAt): void
     {
-        if ($this->pageDelayMs > 0) {
-            Sleep::for($this->pageDelayMs)->milliseconds();
+        $elapsedMs = (int) ((hrtime(true) - $pageReceivedAt) / 1_000_000);
+        $remainingMs = $this->pageDelayMs - $elapsedMs;
+
+        if ($remainingMs > 0) {
+            Sleep::for($remainingMs)->milliseconds();
         }
     }
 

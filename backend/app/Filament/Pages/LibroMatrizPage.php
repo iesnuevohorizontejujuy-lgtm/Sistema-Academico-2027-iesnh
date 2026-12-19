@@ -45,6 +45,8 @@ class LibroMatrizPage extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = 'Estudiantes';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $navigationLabel = 'Libro Matriz';
 
     protected static ?string $title = 'Libro Matriz — Historia Académica';

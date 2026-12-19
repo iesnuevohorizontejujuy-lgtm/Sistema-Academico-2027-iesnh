@@ -25,6 +25,8 @@ class ConvocatoriaExamenResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Mesas y Actas';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $modelLabel = 'Convocatoria de Examen';
 
     protected static ?string $pluralModelLabel = 'Convocatorias de Examen';

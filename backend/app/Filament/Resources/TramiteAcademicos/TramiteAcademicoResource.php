@@ -21,6 +21,8 @@ class TramiteAcademicoResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Estudiantes';
 
+    protected static ?int $navigationSort = 4;
+
     protected static ?string $modelLabel = 'Trámite Académico';
 
     protected static ?string $pluralModelLabel = 'Trámites Académicos';

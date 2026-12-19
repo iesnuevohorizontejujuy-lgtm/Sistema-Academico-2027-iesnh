@@ -2,12 +2,15 @@
 
 use App\Filament\Resources\Alumnos\Pages\CreateAlumno;
 use App\Filament\Resources\Alumnos\Pages\EditAlumno;
+use App\Filament\Resources\Alumnos\Pages\ListAlumnos;
 use App\Filament\Resources\Docentes\Pages\CreateDocente;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Alumno;
 use App\Models\Docente;
 use App\Models\User;
 use App\Support\BackendRoleAssignments;
 use Database\Seeders\BackendAccessSeeder;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
@@ -123,7 +126,7 @@ it('crea automáticamente cuenta SGA al dar de alta un docente en Filament y hab
         ->assertOk();
 });
 
-it('permite generar cuenta SGA y blanquear clave al DNI desde EditAlumno revocando tokens previos', function (): void {
+it('genera la cuenta SGA desde Alumnos y blanquea la clave al DNI desde Usuarios revocando tokens previos', function (): void {
     $preceptor = User::factory()->create();
     $preceptor->assignRole(BackendRoleAssignments::ROLE_PRECEPTOR);
     $this->actingAs($preceptor);
@@ -156,7 +159,18 @@ it('permite generar cuenta SGA y blanquear clave al DNI desde EditAlumno revocan
     expect($user->tokens()->count())->toBe(1);
 
     Livewire::test(EditAlumno::class, ['record' => $alumno->getRouteKey()])
-        ->callAction('blanquearClaveSga')
+        ->assertActionDoesNotExist('blanquearClaveSga');
+
+    Livewire::test(ListAlumnos::class)
+        ->assertActionDoesNotExist(TestAction::make('blanquearClaveSga')->table($alumno));
+
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole(BackendRoleAssignments::ROLE_SUPERADMIN);
+    $this->actingAs($superadmin);
+
+    Livewire::test(ListUsers::class)
+        ->assertActionHidden(TestAction::make('blanquearClaveSga')->table($superadmin))
+        ->callAction(TestAction::make('blanquearClaveSga')->table($user))
         ->assertHasNoActionErrors();
 
     $user->refresh();

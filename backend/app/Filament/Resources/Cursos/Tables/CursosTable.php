@@ -33,6 +33,10 @@ class CursosTable
                 TextColumn::make('turno')
                     ->label('Turno')
                     ->formatStateUsing(fn (mixed $state): string => $state instanceof Turno ? $state->label() : (string) $state),
+                TextColumn::make('alumno_cursos_count')
+                    ->label('Inscriptos')
+                    ->counts('alumnoCursos')
+                    ->sortable(),
                 TextColumn::make('estado')
                     ->label('Estado')
                     ->badge()

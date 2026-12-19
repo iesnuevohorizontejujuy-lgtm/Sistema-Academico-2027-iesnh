@@ -18,6 +18,6 @@ class CertificadoAnaliticoPdfService
         return Pdf::loadView('pdf.certificado-analitico', [
             'situacion' => $situacion,
             'emitidoEn' => now()->format('d/m/Y H:i'),
-        ])->setPaper('a4', 'portrait')->output();
+        ])->setPaper([0, 0, 612, 936], 'portrait')->output();
     }
 }

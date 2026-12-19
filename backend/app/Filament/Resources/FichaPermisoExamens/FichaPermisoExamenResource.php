@@ -22,6 +22,8 @@ class FichaPermisoExamenResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Mesas y Actas';
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $modelLabel = 'Permiso de Examen';
 
     protected static ?string $pluralModelLabel = 'Permisos de Examen';

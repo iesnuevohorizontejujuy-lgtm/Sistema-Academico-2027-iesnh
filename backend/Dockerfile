@@ -62,6 +62,7 @@ WORKDIR /var/www/html
 
 COPY . .
 COPY --from=vendor /var/www/html/vendor ./vendor
+COPY --from=vendor /var/www/html/public ./public
 COPY --from=assets /app/public/build ./public/build
 
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf

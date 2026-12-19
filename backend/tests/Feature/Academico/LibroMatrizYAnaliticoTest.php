@@ -4,6 +4,9 @@ use App\Actions\Academico\GuardarRegistroHistoriaAcademicaAction;
 use App\Actions\Academico\ImportarHistoriaAcademicaAction;
 use App\Exports\PlantillaHistoriaAcademicaExport;
 use App\Filament\Pages\LibroMatrizPage;
+use App\Filament\Resources\Alumnos\Pages\EditAlumno;
+use App\Filament\Resources\Alumnos\RelationManagers\AnaliticoRelationManager;
+use App\Filament\Resources\Alumnos\RelationManagers\HistoriaAcademicaRelationManager;
 use App\Filament\Resources\Cursadas\Pages\ListCursadas;
 use App\Models\Alumno;
 use App\Models\AlumnoCarrera;
@@ -30,6 +33,70 @@ beforeEach(function (): void {
         BackendAccessSeeder::class,
         CarrerasOdijSeeder::class,
     ]);
+});
+
+it('muestra el analítico del alumno y protege su acceso', function (): void {
+    $preceptor = User::factory()->create()->assignRole(BackendRoleAssignments::ROLE_PRECEPTOR);
+    $this->actingAs($preceptor);
+
+    [$alumno, $otroAlumno] = Alumno::factory()->count(2)->create()->all();
+    $carrera = Carrera::query()->where('odij_id', 23)->firstOrFail();
+    $plan = $carrera->planesEstudio()->firstOrFail();
+    $materia = Materia::factory()->create([
+        'nombre' => 'Historia académica de prueba',
+        'carrera_id' => $carrera->id,
+        'modulo_id' => $plan->modulos()->firstOrFail()->id,
+    ]);
+    $datos = [
+        'carrera_id' => $carrera->id,
+        'plan_estudio_id' => $plan->id,
+        'materia_id' => $materia->id,
+        'condicion_final' => 'Examen Final',
+        'nota_final' => 8,
+        'fecha_nota_final' => '2025-12-10',
+    ];
+    $registro = $alumno->analiticos()->create($datos);
+    $otroRegistro = $otroAlumno->analiticos()->create($datos);
+    $propiedades = ['ownerRecord' => $alumno, 'pageClass' => EditAlumno::class];
+
+    Livewire::test(EditAlumno::class, ['record' => $alumno->getRouteKey()])
+        ->assertSee('Analítico');
+
+    Livewire::test(AnaliticoRelationManager::class, $propiedades)
+        ->assertCanSeeTableRecords([$registro])
+        ->assertCanNotSeeTableRecords([$otroRegistro])
+        ->assertSee('Historia académica de prueba')
+        ->assertSee('10/12/2025');
+
+    $this->actingAs(User::factory()->create()->givePermissionTo('alumnos.view'));
+
+    Livewire::test(AnaliticoRelationManager::class, $propiedades)->assertForbidden();
+});
+
+it('muestra únicamente las cursadas del alumno en su historia académica', function (): void {
+    $preceptor = User::factory()->create()->assignRole(BackendRoleAssignments::ROLE_PRECEPTOR);
+    $this->actingAs($preceptor);
+
+    [$alumno, $otroAlumno] = Alumno::factory()->count(2)->create()->all();
+    $clase = Clase::factory()->create();
+    $datos = ['clase_id' => $clase->id, 'ciclo_lectivo' => 2027, 'estado' => 'cursando'];
+    $cursada = $alumno->cursadas()->create($datos);
+    $otraCursada = $otroAlumno->cursadas()->create($datos);
+    $propiedades = ['ownerRecord' => $alumno, 'pageClass' => EditAlumno::class];
+
+    Livewire::test(EditAlumno::class, ['record' => $alumno->getRouteKey()])
+        ->assertSee('Historia académica')
+        ->assertSee('Analítico');
+
+    Livewire::test(HistoriaAcademicaRelationManager::class, $propiedades)
+        ->assertCanSeeTableRecords([$cursada])
+        ->assertCanNotSeeTableRecords([$otraCursada])
+        ->assertSee($clase->materia->nombre)
+        ->assertSee('2027');
+
+    $this->actingAs(User::factory()->create()->givePermissionTo('alumnos.view'));
+
+    Livewire::test(HistoriaAcademicaRelationManager::class, $propiedades)->assertForbidden();
 });
 
 it('protege analiticos aprobados y registra respaldo al rectificar con motivo', function (): void {

@@ -24,6 +24,8 @@ class DocenteResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Académico';
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $modelLabel = 'Docente';
 
     protected static ?string $pluralModelLabel = 'Docentes';

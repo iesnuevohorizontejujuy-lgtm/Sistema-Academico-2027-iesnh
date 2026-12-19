@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Cursos;
 use App\Filament\Resources\Cursos\Pages\CreateCurso;
 use App\Filament\Resources\Cursos\Pages\EditCurso;
 use App\Filament\Resources\Cursos\Pages\ListCursos;
+use App\Filament\Resources\Cursos\RelationManagers\AlumnosInscriptosRelationManager;
 use App\Filament\Resources\Cursos\RelationManagers\ClasesRelationManager;
 use App\Filament\Resources\Cursos\Schemas\CursoForm;
 use App\Filament\Resources\Cursos\Tables\CursosTable;
@@ -24,6 +25,8 @@ class CursoResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Académico';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $modelLabel = 'Curso';
 
     protected static ?string $pluralModelLabel = 'Cursos';
@@ -41,6 +44,7 @@ class CursoResource extends Resource
     public static function getRelations(): array
     {
         return [
+            AlumnosInscriptosRelationManager::class,
             ClasesRelationManager::class,
         ];
     }

@@ -11,7 +11,6 @@ use App\Models\Materia;
 use App\Models\PlanEstudio;
 use App\Models\User;
 use Filament\Actions\Action;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -19,9 +18,11 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AlumnosTable
 {
@@ -34,19 +35,12 @@ class AlumnosTable
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('apellido')
-                    ->label('Estudiante')
+                    ->label('Alumno')
                     ->formatStateUsing(fn (mixed $state, Alumno $record): string => "{$record->apellido}, {$record->nombre}")
-                    ->searchable(['apellido', 'nombre'])
+                    ->searchable(['apellido', 'nombre', 'email'])
                     ->sortable(),
-                TextColumn::make('email')
-                    ->label('Email')
-                    ->placeholder('-')
-                    ->searchable(),
-                TextColumn::make('localidad.nombre')
-                    ->label('Localidad')
-                    ->placeholder('-'),
                 TextColumn::make('carreras_activas')
-                    ->label('Carreras Activas')
+                    ->label('Tecnicatura')
                     ->state(function (Alumno $record): string {
                         $activas = $record->alumnoCarreras
                             ->where('estado', 'activo')
@@ -56,19 +50,43 @@ class AlumnosTable
 
                         return $activas !== '' ? $activas : 'Sin carrera activa';
                     }),
-                TextColumn::make('legajo_estado')
-                    ->label('Legajo')
-                    ->badge()
-                    ->state(fn (Alumno $record): string => $record->legajoCompleto() ? 'Completo' : 'Incompleto')
-                    ->color(fn (string $state): string => $state === 'Completo' ? 'success' : 'warning'),
-                SgaAccountActions::columnaCuenta(),
-                TextColumn::make('estado')
+                ToggleColumn::make('esta_activo')
                     ->label('Estado')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'activo' => 'success',
-                        'egresado' => 'info',
-                        default => 'gray',
+                    ->view('filament.estado-alumno-column')
+                    ->onColor('success')
+                    ->disabled(fn (Alumno $record): bool => $record->estado === 'egresado')
+                    ->disabledClick(false)
+                    ->authorize('update')
+                    ->state(fn (Alumno $record): bool => $record->estado === 'activo')
+                    ->tooltip(fn (bool $state): string => $state ? 'Dar de baja' : 'Reactivar')
+                    ->updateStateUsing(function (Alumno $record, bool $state): bool|array {
+                        return DB::transaction(function () use ($record, $state): bool|array {
+                            $alumno = Alumno::query()->lockForUpdate()->find($record->getKey());
+
+                            if ($alumno === null || $alumno->estado === 'egresado') {
+                                return ['error' => 'No se puede cambiar el estado de este alumno.'];
+                            }
+
+                            $estado = $state ? 'activo' : 'inactivo';
+
+                            if ($alumno->estado === $estado) {
+                                return $state;
+                            }
+
+                            if (! $alumno->update(['estado' => $estado])) {
+                                return ['error' => 'No se pudo guardar el estado del alumno.'];
+                            }
+
+                            DB::afterCommit(function () use ($alumno, $state): void {
+                                Notification::make()
+                                    ->title($state ? 'Alumno reactivado' : 'Alumno dado de baja')
+                                    ->body(e("{$alumno->nombre} {$alumno->apellido}"))
+                                    ->success()
+                                    ->send();
+                            });
+
+                            return $state;
+                        });
                     }),
             ])
             ->filters([
@@ -77,13 +95,11 @@ class AlumnosTable
                     ->options([
                         'activo' => 'Activo',
                         'egresado' => 'Egresado',
-                        'inactivo' => 'Inactivo',
+                        'inactivo' => 'Baja',
                     ]),
             ])
             ->recordActions([
-                EditAction::make(),
                 SgaAccountActions::generarCuenta(),
-                SgaAccountActions::blanquearClave(),
                 Action::make('cambiarCarrera')
                     ->label('Cambiar Carrera / Plan')
                     ->icon(Heroicon::OutlinedArrowsRightLeft)

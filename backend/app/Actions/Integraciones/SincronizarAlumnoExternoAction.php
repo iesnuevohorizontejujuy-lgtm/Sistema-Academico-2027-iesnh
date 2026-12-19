@@ -31,6 +31,7 @@ class SincronizarAlumnoExternoAction
      *     inscripciones_procesadas: int,
      *     inscripciones_omitidas: int,
      *     cursos_creados: int,
+     *     periodos_encontrados: list<int>,
      *     advertencias: list<string>
      * }
      */
@@ -48,6 +49,7 @@ class SincronizarAlumnoExternoAction
                 'inscripciones_procesadas' => 0,
                 'inscripciones_omitidas' => 0,
                 'cursos_creados' => 0,
+                'periodos_encontrados' => [],
                 'advertencias' => ['Registro omitido: DNI vacío o inválido.'],
             ];
         }
@@ -68,6 +70,13 @@ class SincronizarAlumnoExternoAction
         });
 
         $inscripcionesFiltradas = $this->filtrarInscripciones($inscripcionesRaw, $filtros);
+        $periodosEncontrados = collect($inscripcionesFiltradas)
+            ->pluck('periodo')
+            ->filter(fn (mixed $periodo): bool => is_numeric($periodo) && (int) $periodo > 0)
+            ->map(fn (mixed $periodo): int => (int) $periodo)
+            ->unique()
+            ->values()
+            ->all();
 
         if ($inscripcionesFiltradas === []) {
             return [
@@ -78,6 +87,7 @@ class SincronizarAlumnoExternoAction
                 'inscripciones_procesadas' => 0,
                 'inscripciones_omitidas' => count($inscripcionesRaw),
                 'cursos_creados' => 0,
+                'periodos_encontrados' => $periodosEncontrados,
                 'advertencias' => ['Sin inscripciones que coincidan con los filtros aplicados.'],
             ];
         }
@@ -125,6 +135,7 @@ class SincronizarAlumnoExternoAction
                 'inscripciones_procesadas' => 0,
                 'inscripciones_omitidas' => $inscripcionesOmitidas,
                 'cursos_creados' => 0,
+                'periodos_encontrados' => $periodosEncontrados,
                 'advertencias' => $advertencias,
             ];
         }
@@ -159,6 +170,7 @@ class SincronizarAlumnoExternoAction
                 'inscripciones_procesadas' => $procesadasDry,
                 'inscripciones_omitidas' => $inscripcionesOmitidas,
                 'cursos_creados' => 0,
+                'periodos_encontrados' => $periodosEncontrados,
                 'advertencias' => $advertencias,
             ];
         }
@@ -167,6 +179,7 @@ class SincronizarAlumnoExternoAction
             $payloadAlumno,
             $dni,
             $inscripcionesResueltas,
+            $periodosEncontrados,
             &$inscripcionesOmitidas,
             &$advertencias,
         ): array {
@@ -174,7 +187,7 @@ class SincronizarAlumnoExternoAction
 
             /** @var Alumno|null $alumno */
             $alumno = Alumno::query()
-                ->with(['user', 'alumnoCarreras.planEstudio.modulos'])
+                ->with('user')
                 ->where('dni', $dni)
                 ->lockForUpdate()
                 ->first();
@@ -395,6 +408,7 @@ class SincronizarAlumnoExternoAction
                 'inscripciones_procesadas' => $procesadas,
                 'inscripciones_omitidas' => $inscripcionesOmitidas,
                 'cursos_creados' => $cursosCreados,
+                'periodos_encontrados' => $periodosEncontrados,
                 'advertencias' => $advertencias,
             ];
         });

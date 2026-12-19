@@ -56,23 +56,25 @@ class SgaAccountActions
             ->requiresConfirmation()
             ->modalHeading('Blanquear contraseña al DNI')
             ->modalDescription('La contraseña volverá a ser el DNI y el usuario deberá cambiarla en su próximo ingreso al SGA.')
-            ->visible(fn (Alumno|Docente $record): bool => $record->user_id !== null)
-            ->authorize(fn (Alumno|Docente $record): bool => Auth::user()?->can('update', $record) ?? false)
-            ->action(function (Alumno|Docente $record) use ($afterAction): void {
-                /** @var User|null $user */
-                $user = $record->user()->first();
+            ->visible(fn (Alumno|Docente|User $record): bool => $record instanceof User
+                ? filled($record->alumno?->dni)
+                : $record->user_id !== null)
+            ->authorize(fn (Alumno|Docente|User $record): bool => Auth::user()?->can('update', $record) ?? false)
+            ->action(function (Alumno|Docente|User $record) use ($afterAction): void {
+                $user = $record instanceof User ? $record : $record->user()->first();
+                $dni = $record instanceof User ? $record->alumno()->first()?->dni : $record->dni;
 
-                if ($user === null) {
+                if ($user === null || blank($dni)) {
                     Notification::make()
-                        ->title('Sin usuario vinculado')
-                        ->body('Generá primero la cuenta SGA para este registro.')
+                        ->title('No se pudo restablecer la contraseña')
+                        ->body('Verificá que la cuenta esté vinculada a un perfil con DNI.')
                         ->warning()
                         ->send();
 
                     return;
                 }
 
-                app(AprovisionarCuentaSgaAction::class)->blanquearClaveAlDni($user, (string) $record->dni);
+                app(AprovisionarCuentaSgaAction::class)->blanquearClaveAlDni($user, (string) $dni);
 
                 if ($afterAction !== null) {
                     $afterAction($record);

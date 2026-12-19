@@ -4,11 +4,14 @@ namespace App\Console\Commands;
 
 use App\Services\External\OdijAlumnoImportService;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Helper\ProgressBar;
 
 class ImportOdijAlumnosCommand extends Command
 {
     protected $signature = 'sga:import-odij
         {--dni= : Filtrar por DNI puntual}
+        {--nombre= : Filtrar por nombre en la API ODIJ}
+        {--search= : Búsqueda general en la API ODIJ}
         {--carrera= : Filtrar por nombre de carrera}
         {--periodo-desde= : Período inicial (ej. 2025)}
         {--periodo-hasta= : Período final (ej. 2027)}
@@ -20,10 +23,13 @@ class ImportOdijAlumnosCommand extends Command
 
     public function handle(OdijAlumnoImportService $importService): int
     {
+        $inicio = hrtime(true);
         $dryRun = (bool) $this->option('dry-run');
 
         $filtros = [
             'dni' => $this->option('dni'),
+            'nombre' => $this->option('nombre'),
+            'search' => $this->option('search'),
             'carrera' => $this->option('carrera'),
             'periodo_desde' => $this->option('periodo-desde'),
             'periodo_hasta' => $this->option('periodo-hasta'),
@@ -33,13 +39,38 @@ class ImportOdijAlumnosCommand extends Command
 
         $this->info($dryRun ? 'Iniciando simulación (--dry-run) contra API ODIJ...' : 'Iniciando importación desde API ODIJ...');
 
-        $resultado = $importService->importar($filtros, $dryRun);
+        $barra = null;
+        $resultado = $importService->importar(
+            filtros: $filtros,
+            dryRun: $dryRun,
+            progreso: function (int $procesadas, int $total) use (&$barra): void {
+                if ($barra === null) {
+                    $barra = new ProgressBar($this->output, $total);
+                    $barra->setFormat(' %current%/%max% páginas [%bar%] %percent:3s%%');
+                    $barra->start();
+                }
+
+                $barra->setMaxSteps($total);
+                $barra->setProgress($procesadas);
+            },
+        );
+
+        if ($barra !== null) {
+            $barra->finish();
+            $this->newLine(2);
+        }
+
+        $segundos = (int) floor((hrtime(true) - $inicio) / 1_000_000_000);
 
         $this->table(
             ['Métrica', 'Valor'],
             [
                 ['Páginas procesadas', (string) $resultado['paginas_procesadas']],
                 ['Alumnos leídos', (string) $resultado['total_alumnos_leidos']],
+                ['Alumnos encontrados 2024', (string) $resultado['alumnos_por_periodo'][2024]],
+                ['Alumnos encontrados 2025', (string) $resultado['alumnos_por_periodo'][2025]],
+                ['Alumnos encontrados 2026', (string) $resultado['alumnos_por_periodo'][2026]],
+                ['Tiempo transcurrido', sprintf('%d min %02d s', intdiv($segundos, 60), $segundos % 60)],
                 ['Creados', (string) $resultado['creados']],
                 ['Actualizados', (string) $resultado['actualizados']],
                 ['Omitidos', (string) $resultado['omitidos']],
