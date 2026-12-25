@@ -43,6 +43,7 @@ return [
         'retry_times' => (int) env('ASOCODIJ_API_RETRY_TIMES', 5),
         'retry_base_sleep_ms' => (int) env('ASOCODIJ_API_RETRY_BASE_SLEEP_MS', 1500),
         'page_delay_ms' => (int) env('ASOCODIJ_API_PAGE_DELAY_MS', 500),
+        'inscripciones_desde' => env('ASOCODIJ_INSCRIPCIONES_DESDE'),
     ],
 
     'mercadopago' => [

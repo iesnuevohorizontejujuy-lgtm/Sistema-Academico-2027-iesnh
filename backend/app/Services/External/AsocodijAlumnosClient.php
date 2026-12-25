@@ -45,7 +45,7 @@ class AsocodijAlumnosClient
     }
 
     /**
-     * @param  array{dni?: string|null, nombre?: string|null, search?: string|null}  $filters
+     * @param  array{dni?: string|null, nombre?: string|null, search?: string|null, inscripcion_fecha?: string|null}  $filters
      * @return array{data: list<array<string, mixed>>, current_page: int, last_page: int, total: int|null}
      */
     public function fetchAlumnosPage(int $page = 1, array $filters = []): array
@@ -55,6 +55,7 @@ class AsocodijAlumnosClient
             'dni' => $filters['dni'] ?? null,
             'nombre' => $filters['nombre'] ?? null,
             'search' => $filters['search'] ?? null,
+            'inscripcion_fecha' => $filters['inscripcion_fecha'] ?? null,
         ], fn (mixed $value): bool => $value !== null && $value !== '');
 
         $payload = $this->requestJson('/alumnos', $query);

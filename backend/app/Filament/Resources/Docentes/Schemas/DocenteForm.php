@@ -53,6 +53,7 @@ class DocenteForm
                             ->label('Usuario de Acceso')
                             ->relationship('user', 'userName')
                             ->searchable()
+                            ->visibleOn('edit')
                             ->preload(),
                     ]),
             ]);

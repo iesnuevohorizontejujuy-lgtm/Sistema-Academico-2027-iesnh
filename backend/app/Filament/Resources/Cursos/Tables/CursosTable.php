@@ -23,6 +23,7 @@ class CursosTable
                     ->sortable(),
                 TextColumn::make('modulo.nombre')
                     ->label('Año')
+                    ->searchable()
                     ->sortable(),
                 TextColumn::make('ciclo_lectivo')
                     ->label('Ciclo')

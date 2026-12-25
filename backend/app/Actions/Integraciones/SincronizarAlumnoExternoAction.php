@@ -5,6 +5,7 @@ namespace App\Actions\Integraciones;
 use App\Models\Alumno;
 use App\Models\AlumnoCarrera;
 use App\Models\AlumnoCurso;
+use App\Models\AuditLog;
 use App\Models\Curso;
 use App\Models\Modulo;
 use App\Models\PlanEstudio;
@@ -22,7 +23,7 @@ class SincronizarAlumnoExternoAction
 
     /**
      * @param  array<string, mixed>  $payloadAlumno
-     * @param  array{periodo_desde?: int|string|null, periodo_hasta?: int|string|null, carrera?: string|null, turno?: string|null}  $filtros
+     * @param  array{periodo_desde?: int|string|null, periodo_hasta?: int|string|null, carrera?: string|null, turno?: string|null, solo_inscripciones_fecha?: string|null}  $filtros
      * @return array{
      *     status: string,
      *     dni: string,
@@ -234,6 +235,26 @@ class SincronizarAlumnoExternoAction
                 ? (int) $payloadAlumno['id']
                 : null;
 
+            $datosPersonales = [];
+
+            foreach (['cuil' => 20, 'telefono' => 60] as $campo => $longitud) {
+                $valor = $payloadAlumno[$campo] ?? null;
+
+                if ((is_string($valor) || is_numeric($valor)) && trim((string) $valor) !== '' && mb_strlen(trim((string) $valor)) <= $longitud) {
+                    $datosPersonales[$campo] = trim((string) $valor);
+                }
+            }
+
+            $fechaNacimiento = $payloadAlumno['fecha_nacimiento'] ?? null;
+
+            if (is_string($fechaNacimiento)) {
+                $fecha = \DateTimeImmutable::createFromFormat('!Y-m-d', $fechaNacimiento);
+
+                if ($fecha !== false && $fecha->format('Y-m-d') === $fechaNacimiento) {
+                    $datosPersonales['fecha_nacimiento'] = $fechaNacimiento;
+                }
+            }
+
             if ($alumno === null) {
                 $alumno = Alumno::query()->create([
                     'user_id' => $user->id,
@@ -243,9 +264,16 @@ class SincronizarAlumnoExternoAction
                     'nombre' => $nombre['nombre'],
                     'email' => $emailAlumnoFinal,
                     'estado' => 'activo',
+                    ...$datosPersonales,
                 ]);
             } else {
                 $updates = [];
+
+                foreach ($datosPersonales as $campo => $valor) {
+                    if (blank($alumno->{$campo})) {
+                        $updates[$campo] = $valor;
+                    }
+                }
 
                 if ($alumno->user_id === null) {
                     $updates['user_id'] = $user->id;
@@ -366,6 +394,7 @@ class SincronizarAlumnoExternoAction
                 if ($odijInscripcionId !== null) {
                     $alumnoCurso = AlumnoCurso::query()
                         ->where('odij_inscripcion_id', $odijInscripcionId)
+                        ->lockForUpdate()
                         ->first();
                 }
 
@@ -373,7 +402,36 @@ class SincronizarAlumnoExternoAction
                     $alumnoCurso = AlumnoCurso::query()
                         ->where('alumno_id', $alumno->id)
                         ->where('curso_id', $curso->id)
+                        ->lockForUpdate()
                         ->first();
+                }
+
+                if ($alumnoCurso !== null && $alumnoCurso->alumno_id !== $alumno->id) {
+                    $inscripcionesOmitidas++;
+                    $advertencias[] = "DNI {$dni}: la inscripción ODIJ está vinculada a otro alumno y requiere revisión.";
+
+                    continue;
+                }
+
+                if ($alumnoCurso === null && $odijInscripcionId === null) {
+                    $hayCorreccion = AlumnoCurso::query()
+                        ->where('alumno_id', $alumno->id)
+                        ->where('alumno_carrera_id', $alumnoCarrera->id)
+                        ->where('ciclo_lectivo', $periodo)
+                        ->whereHas('curso', fn ($query) => $query->where('modulo_id', $modulo->id))
+                        ->whereExists(fn ($query) => $query->selectRaw('1')
+                            ->from('audit_logs')
+                            ->whereColumn('audit_logs.entidad_id', 'alumno_curso.id')
+                            ->where('audit_logs.entidad_tipo', AlumnoCurso::class)
+                            ->where('audit_logs.accion', 'cambio_curso_alumno'))
+                        ->exists();
+
+                    if ($hayCorreccion) {
+                        $inscripcionesOmitidas++;
+                        $advertencias[] = "DNI {$dni}: ODIJ no informó el ID de inscripción y existe un curso corregido; requiere revisión para evitar duplicados.";
+
+                        continue;
+                    }
                 }
 
                 $datosCurso = [
@@ -394,6 +452,43 @@ class SincronizarAlumnoExternoAction
                 if ($alumnoCurso === null) {
                     AlumnoCurso::query()->create($datosCurso);
                 } else {
+                    if ($odijInscripcionId === null) {
+                        unset($datosCurso['odij_inscripcion_id']);
+                    }
+
+                    $cursoCorregido = AuditLog::query()
+                        ->where('entidad_tipo', AlumnoCurso::class)
+                        ->where('entidad_id', $alumnoCurso->id)
+                        ->where('accion', 'cambio_curso_alumno')
+                        ->exists();
+
+                    if ($cursoCorregido) {
+                        if ($alumnoCurso->ciclo_lectivo !== $periodo || $alumnoCurso->alumno_carrera_id !== $alumnoCarrera->id) {
+                            $inscripcionesOmitidas++;
+                            $advertencias[] = "DNI {$dni}: la inscripción corregida difiere en carrera o ciclo de ODIJ y requiere revisión.";
+
+                            continue;
+                        }
+
+                        if ($alumnoCurso->curso_id !== $curso->id) {
+                            $advertencias[] = "DNI {$dni}: se conservó el curso corregido en el SGA; ODIJ informa otro curso.";
+                        }
+
+                        unset($datosCurso['curso_id'], $datosCurso['alumno_id'], $datosCurso['alumno_carrera_id'], $datosCurso['ciclo_lectivo']);
+                    }
+
+                    if (! isset($insc['matricula'])) {
+                        unset($datosCurso['matricula_pagada']);
+                    }
+
+                    if (! isset($insc['practica_profesional'])) {
+                        unset($datosCurso['practica_profesional_pagada']);
+                    }
+
+                    if (! is_array($insc['cuotas'] ?? null)) {
+                        unset($datosCurso['cuotas_odij']);
+                    }
+
                     $alumnoCurso->update($datosCurso);
                 }
 
@@ -416,7 +511,7 @@ class SincronizarAlumnoExternoAction
 
     /**
      * @param  list<array<string, mixed>>  $inscripciones
-     * @param  array{periodo_desde?: int|string|null, periodo_hasta?: int|string|null, carrera?: string|null, turno?: string|null}  $filtros
+     * @param  array{periodo_desde?: int|string|null, periodo_hasta?: int|string|null, carrera?: string|null, turno?: string|null, solo_inscripciones_fecha?: string|null}  $filtros
      * @return list<array<string, mixed>>
      */
     private function filtrarInscripciones(array $inscripciones, array $filtros): array
@@ -433,11 +528,16 @@ class SincronizarAlumnoExternoAction
         $turnoFiltro = isset($filtros['turno']) && trim((string) $filtros['turno']) !== ''
             ? AsocodijNombreNormalizer::turno((string) $filtros['turno'])->value
             : null;
+        $fechaFiltro = $filtros['solo_inscripciones_fecha'] ?? null;
 
         return array_values(array_filter(
             $inscripciones,
-            static function (array $insc) use ($periodoDesde, $periodoHasta, $carreraFiltro, $turnoFiltro): bool {
+            static function (array $insc) use ($periodoDesde, $periodoHasta, $carreraFiltro, $turnoFiltro, $fechaFiltro): bool {
                 $periodo = (int) ($insc['periodo'] ?? 0);
+
+                if ($fechaFiltro !== null && (! is_string($insc['fecha'] ?? null) || substr($insc['fecha'], 0, 10) !== $fechaFiltro)) {
+                    return false;
+                }
 
                 if ($periodoDesde !== null && $periodo < $periodoDesde) {
                     return false;

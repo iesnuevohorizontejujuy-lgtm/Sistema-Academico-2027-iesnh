@@ -23,7 +23,7 @@ class ProgramarSincronizacionOdijAction
             'iniciado_por_id' => $actor?->id,
         ]);
 
-        SincronizarAlumnosOdijJob::dispatch($sincronizacion->id);
+        SincronizarAlumnosOdijJob::dispatch($sincronizacion->id, $tipoOperacion === 'automatica_diaria');
 
         return $sincronizacion;
     }

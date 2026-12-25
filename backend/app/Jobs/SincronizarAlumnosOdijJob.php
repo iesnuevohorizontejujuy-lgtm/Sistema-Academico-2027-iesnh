@@ -2,12 +2,16 @@
 
 namespace App\Jobs;
 
+use App\Actions\Integraciones\ProgramarSincronizacionOdijAction;
 use App\Models\OdijSincronizacion;
 use App\Models\OdijSincronizacionEvento;
 use App\Services\External\OdijAlumnoImportService;
+use App\Services\External\OdijActualizarPagosService;
+use App\Services\External\OdijRecuperacionInscripcionesService;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class SincronizarAlumnosOdijJob implements ShouldBeUnique, ShouldQueue
@@ -27,14 +31,21 @@ class SincronizarAlumnosOdijJob implements ShouldBeUnique, ShouldQueue
 
     public function __construct(
         public readonly int $sincronizacionId,
-    ) {}
+        bool $automatica = false,
+    ) {
+        if ($automatica) {
+            $this->timeout = 3000;
+            $this->uniqueFor = 3060;
+            $this->tries = 1;
+        }
+    }
 
     public function uniqueId(): string
     {
         return "odij-sync-{$this->sincronizacionId}";
     }
 
-    public function handle(OdijAlumnoImportService $importService): void
+    public function handle(OdijAlumnoImportService $importService, OdijActualizarPagosService $pagosService, ProgramarSincronizacionOdijAction $programar, OdijRecuperacionInscripcionesService $recuperacion): void
     {
         $sincronizacion = OdijSincronizacion::query()->findOrFail($this->sincronizacionId);
 
@@ -43,17 +54,44 @@ class SincronizarAlumnosOdijJob implements ShouldBeUnique, ShouldQueue
             'iniciado_at' => now(),
         ]);
 
-        $estadisticas = $importService->importar(
-            filtros: (array) ($sincronizacion->filtros ?? []),
-            dryRun: false,
-            sincronizacion: $sincronizacion,
-        );
+        $estadisticas = $sincronizacion->tipo_operacion === 'automatica_diaria'
+            ? $pagosService->actualizar($sincronizacion)
+            : $importService->importar(
+                filtros: (array) ($sincronizacion->filtros ?? []),
+                dryRun: false,
+                sincronizacion: $sincronizacion,
+            );
 
-        $sincronizacion->update([
-            'estado' => 'completado',
-            'estadisticas' => $estadisticas,
-            'finalizado_at' => now(),
-        ]);
+        DB::transaction(function () use ($sincronizacion, $estadisticas, $programar, $recuperacion): void {
+            $sincronizacion = OdijSincronizacion::query()->lockForUpdate()->findOrFail($sincronizacion->id);
+            $tieneOmisiones = $sincronizacion->tipo_operacion === 'automatica_inscripciones'
+                && (($estadisticas['inscripciones_omitidas'] ?? 0) > 0 || ($estadisticas['omitidos'] ?? 0) > 0);
+            $sincronizacion->update([
+                'estado' => $tieneOmisiones ? 'requiere_revision' : 'completado',
+                'estadisticas' => $estadisticas,
+                'finalizado_at' => now(),
+            ]);
+
+            if ($tieneOmisiones) {
+                return;
+            }
+
+            if ($sincronizacion->tipo_operacion === 'automatica_inscripciones' && isset($sincronizacion->filtros['recuperar_hasta'])) {
+                $recuperacion->completarFecha($sincronizacion->filtros['inscripcion_fecha']);
+                $recuperacion->programarSiguiente($sincronizacion->filtros['recuperar_hasta'], $sincronizacion->id, $programar);
+
+                return;
+            }
+
+            if ($sincronizacion->tipo_operacion !== 'automatica_diaria') {
+                return;
+            }
+
+            $fecha = $sincronizacion->filtros['fecha_inscripcion_a_importar']
+                ?? $sincronizacion->created_at->copy()->timezone('America/Argentina/Buenos_Aires')->subDay()->toDateString();
+            $recuperacion->inicializar($fecha);
+            $recuperacion->programarSiguiente($fecha, $sincronizacion->id, $programar);
+        });
     }
 
     public function failed(?Throwable $exception): void

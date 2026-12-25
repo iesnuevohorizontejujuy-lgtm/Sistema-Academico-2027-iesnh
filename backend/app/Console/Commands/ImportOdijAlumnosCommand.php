@@ -12,6 +12,7 @@ class ImportOdijAlumnosCommand extends Command
         {--dni= : Filtrar por DNI puntual}
         {--nombre= : Filtrar por nombre en la API ODIJ}
         {--search= : Búsqueda general en la API ODIJ}
+        {--inscripcion-fecha= : Fecha de inscripción a consultar en ODIJ (AAAA-MM-DD)}
         {--carrera= : Filtrar por nombre de carrera}
         {--periodo-desde= : Período inicial (ej. 2025)}
         {--periodo-hasta= : Período final (ej. 2027)}
@@ -25,11 +26,22 @@ class ImportOdijAlumnosCommand extends Command
     {
         $inicio = hrtime(true);
         $dryRun = (bool) $this->option('dry-run');
+        $fechaInscripcion = $this->option('inscripcion-fecha');
+
+        if ($fechaInscripcion !== null && ! \Illuminate\Support\Facades\Validator::make(
+            ['fecha' => $fechaInscripcion],
+            ['fecha' => ['required', 'date_format:Y-m-d']],
+        )->passes()) {
+            $this->error('La fecha de inscripción debe tener el formato AAAA-MM-DD y ser válida.');
+
+            return self::FAILURE;
+        }
 
         $filtros = [
             'dni' => $this->option('dni'),
             'nombre' => $this->option('nombre'),
             'search' => $this->option('search'),
+            'inscripcion_fecha' => $fechaInscripcion,
             'carrera' => $this->option('carrera'),
             'periodo_desde' => $this->option('periodo-desde'),
             'periodo_hasta' => $this->option('periodo-hasta'),

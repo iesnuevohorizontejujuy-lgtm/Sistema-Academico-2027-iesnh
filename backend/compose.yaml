@@ -43,6 +43,28 @@ services:
       mysql:
         condition: service_healthy
 
+  scheduler:
+    image: sga-backend:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-sga}
+      DB_USERNAME: ${DB_USERNAME:-sga}
+      DB_PASSWORD: ${DB_PASSWORD:?Definí DB_PASSWORD en backend/.env}
+      RUN_MIGRATIONS: "false"
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - backend_storage:/var/www/html/storage
+    depends_on:
+      backend:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+
   mysql:
     image: mysql:8.4
     restart: unless-stopped

@@ -86,6 +86,8 @@ class OdijAlumnoImportService
      *     dni?: string|null,
      *     nombre?: string|null,
      *     search?: string|null,
+     *     inscripcion_fecha?: string|null,
+     *     solo_inscripciones_fecha?: string|null,
      *     carrera?: string|null,
      *     periodo_desde?: int|string|null,
      *     periodo_hasta?: int|string|null,
@@ -137,7 +139,7 @@ class OdijAlumnoImportService
         $page = 1;
         $alumnosPorPeriodo = [2024 => [], 2025 => [], 2026 => []];
         $lastPage = 1;
-        $apiFilters = array_intersect_key($filtros, array_flip(['dni', 'nombre', 'search']));
+        $apiFilters = array_intersect_key($filtros, array_flip(['dni', 'nombre', 'search', 'inscripcion_fecha']));
 
         do {
             $response = $this->client->fetchAlumnosPage($page, $apiFilters);

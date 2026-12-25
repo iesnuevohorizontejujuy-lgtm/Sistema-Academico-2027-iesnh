@@ -18,6 +18,8 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use UnitEnum;
 
 class MonitorSincronizacionOdij extends Page implements HasTable
@@ -37,6 +39,19 @@ class MonitorSincronizacionOdij extends Page implements HasTable
     public static function canAccess(): bool
     {
         return Auth::user()?->can('integraciones.odij.sync') ?? false;
+    }
+
+    public function fechaPendiente(): ?string
+    {
+        if (! Schema::hasTable('odij_recuperacion_inscripciones')) {
+            return null;
+        }
+
+        $fecha = DB::table('odij_recuperacion_inscripciones')->where('id', 1)->value('proxima_fecha');
+
+        return is_string($fecha) && $fecha <= now('America/Argentina/Buenos_Aires')->subDay()->toDateString()
+            ? $fecha
+            : null;
     }
 
     /**
@@ -119,21 +134,71 @@ class MonitorSincronizacionOdij extends Page implements HasTable
                     ->label('#')
                     ->sortable(),
                 TextColumn::make('tipo_operacion')
-                    ->label('Tipo'),
+                    ->label('Tipo')
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'automatica_diaria' => 'Pagos automáticos',
+                        'automatica_inscripciones' => 'Inscripciones automáticas',
+                        default => $state,
+                    }),
                 TextColumn::make('estado')
                     ->label('Estado')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'requiere_revision' => 'Requiere revisión',
+                        default => ucfirst($state),
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'completado' => 'success',
                         'procesando' => 'warning',
+                        'requiere_revision' => 'warning',
                         'fallido' => 'danger',
                         default => 'gray',
                     }),
+                TextColumn::make('fecha_consultada')
+                    ->label('Fecha de inscripción')
+                    ->state(fn (OdijSincronizacion $record): ?string => $record->filtros['inscripcion_fecha'] ?? null)
+                    ->placeholder('Todas'),
                 TextColumn::make('progreso_actual')
                     ->label('Progreso')
                     ->formatStateUsing(fn (mixed $state, OdijSincronizacion $record): string => "{$record->progreso_actual} / {$record->progreso_total} págs."),
                 TextColumn::make('eventos_count')
                     ->label('Eventos'),
+                TextColumn::make('alumnos_leidos')
+                    ->label('Alumnos consultados')
+                    ->state(fn (OdijSincronizacion $record): ?int => $record->estadisticas['total_alumnos_leidos'] ?? null)
+                    ->placeholder('-'),
+                TextColumn::make('pagos_actualizados')
+                    ->label('Inscripciones con pagos actualizados')
+                    ->state(fn (OdijSincronizacion $record): ?int => $record->estadisticas['inscripciones_actualizadas'] ?? null)
+                    ->placeholder('-'),
+                TextColumn::make('alumnos_actualizados')
+                    ->label('Alumnos actualizados')
+                    ->state(fn (OdijSincronizacion $record): ?int => $record->estadisticas['actualizados'] ?? null)
+                    ->placeholder('-'),
+                TextColumn::make('creados')
+                    ->label('Alumnos creados')
+                    ->state(fn (OdijSincronizacion $record): ?int => $record->estadisticas['creados'] ?? null)
+                    ->placeholder('-'),
+                TextColumn::make('omitidos')
+                    ->label('Inscripciones omitidas')
+                    ->state(fn (OdijSincronizacion $record): ?int => $record->estadisticas['inscripciones_omitidas'] ?? null)
+                    ->placeholder('-'),
+                TextColumn::make('alumnos_no_encontrados')
+                    ->label('Alumnos no registrados')
+                    ->state(fn (OdijSincronizacion $record): ?int => $record->estadisticas['alumnos_no_encontrados'] ?? null)
+                    ->placeholder('-'),
+                TextColumn::make('duracion')
+                    ->label('Duración')
+                    ->state(function (OdijSincronizacion $record): ?string {
+                        if ($record->iniciado_at === null || $record->finalizado_at === null) {
+                            return null;
+                        }
+
+                        $segundos = (int) $record->iniciado_at->diffInSeconds($record->finalizado_at);
+
+                        return sprintf('%d min %02d s', intdiv($segundos, 60), $segundos % 60);
+                    })
+                    ->placeholder('-'),
                 TextColumn::make('iniciadoPor.name')
                     ->label('Iniciado por')
                     ->placeholder('CLI / Sistema'),

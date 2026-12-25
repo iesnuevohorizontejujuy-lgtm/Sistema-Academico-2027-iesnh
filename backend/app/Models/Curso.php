@@ -14,6 +14,24 @@ class Curso extends Model
 
     protected $table = 'cursos';
 
+    protected static function booted(): void
+    {
+        static::created(function (Curso $curso): void {
+            $materias = Materia::query()
+                ->where('carrera_id', $curso->carrera_id)
+                ->where('modulo_id', $curso->modulo_id)
+                ->where('activa', true)
+                ->pluck('id');
+
+            foreach ($materias as $materiaId) {
+                $curso->clases()->firstOrCreate(
+                    ['materia_id' => $materiaId],
+                    ['activa' => true],
+                );
+            }
+        });
+    }
+
     /**
      * @var list<string>
      */
