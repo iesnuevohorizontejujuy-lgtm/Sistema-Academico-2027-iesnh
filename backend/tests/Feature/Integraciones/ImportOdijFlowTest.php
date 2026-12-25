@@ -105,7 +105,7 @@ it('amplía la búsqueda al último término y mantiene ese filtro al paginar', 
         ->assertSee('VELASQUEZ, ANA');
 
     Http::assertSentCount(4);
-    Http::assertSent(fn ($request): bool => $request['search'] === 'Velasquez' && (int) $request['page'] === 2);
+    Http::assertSent(fn ($request): bool => ($request['search'] ?? null) === 'Velasquez' && (int) ($request['page'] ?? 0) === 2);
 });
 
 it('restringe la búsqueda de ODIJ y muestra un error si la API no responde', function (): void {

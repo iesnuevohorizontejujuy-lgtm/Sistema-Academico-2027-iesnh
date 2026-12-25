@@ -1,15 +1,24 @@
 <?php
 
+use App\Enums\Turno;
 use App\Filament\Resources\Alumnos\Pages\EditAlumno;
 use App\Filament\Resources\Alumnos\RelationManagers\AlumnoCursosRelationManager;
+use App\Filament\Resources\Cursos\Pages\CreateCurso;
 use App\Filament\Resources\Cursos\Pages\EditCurso;
 use App\Filament\Resources\Cursos\Pages\ListCursos;
 use App\Filament\Resources\Cursos\RelationManagers\AlumnosInscriptosRelationManager;
 use App\Models\Alumno;
+use App\Models\AuditLog;
+use App\Models\Carrera;
+use App\Models\Clase;
+use App\Models\Cursada;
 use App\Models\Curso;
+use App\Models\Materia;
 use App\Models\User;
+use App\Services\Inscripcion\CambiarCursoAlumnoService;
 use App\Support\BackendRoleAssignments;
 use Database\Seeders\BackendAccessSeeder;
+use Database\Seeders\CarrerasOdijSeeder;
 use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 
@@ -97,4 +106,63 @@ it('muestra en la ficha del alumno únicamente sus inscripciones a cursos', func
     $this->actingAs(User::factory()->create()->givePermissionTo('alumnos.view'));
 
     Livewire::test(AlumnoCursosRelationManager::class, $propiedades)->assertForbidden();
+});
+
+it('genera comisiones activas al crear un curso en Filament y permite cambiar alumnos de curso con auditoría', function (): void {
+    $this->seed([BackendAccessSeeder::class, CarrerasOdijSeeder::class]);
+    $preceptor = User::factory()->create()->assignRole(BackendRoleAssignments::ROLE_PRECEPTOR);
+    $this->actingAs($preceptor);
+
+    $carrera = Carrera::query()->where('odij_id', 23)->firstOrFail();
+    $plan = $carrera->planesEstudio()->firstOrFail();
+    $modulo = $plan->modulos()->where('orden', 1)->firstOrFail();
+
+    $matActiva = Materia::factory()->create(['carrera_id' => $carrera->id, 'modulo_id' => $modulo->id, 'activa' => true]);
+    Materia::factory()->create(['carrera_id' => $carrera->id, 'modulo_id' => $modulo->id, 'activa' => false]);
+
+    Livewire::test(CreateCurso::class)
+        ->fillForm([
+            'carrera_id' => $carrera->id,
+            'modulo_id' => $modulo->id,
+            'nombre' => 'División A',
+            'turno' => Turno::Manana->value,
+            'ciclo_lectivo' => 2027,
+            'estado' => 'activo',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $cursoOrigen = Curso::query()->where('nombre', 'División A')->where('ciclo_lectivo', 2027)->firstOrFail();
+    expect($cursoOrigen->clases()->count())->toBe(1)
+        ->and($cursoOrigen->clases()->firstOrFail()->materia_id)->toBe($matActiva->id);
+
+    $cursoDestino = Curso::factory()->create([
+        'carrera_id' => $carrera->id,
+        'modulo_id' => $modulo->id,
+        'nombre' => 'División B',
+        'turno' => Turno::Tarde->value,
+        'ciclo_lectivo' => 2027,
+        'estado' => 'activo',
+    ]);
+    $claseDestino = Clase::factory()->create(['curso_id' => $cursoDestino->id, 'materia_id' => $matActiva->id, 'activa' => true]);
+
+    $alumno = Alumno::factory()->create();
+    $inscripcion = $cursoOrigen->alumnoCursos()->create([
+        'alumno_id' => $alumno->id,
+        'ciclo_lectivo' => 2027,
+        'matricula_pagada' => true,
+    ]);
+    $cursada = Cursada::query()->create([
+        'alumno_id' => $alumno->id,
+        'clase_id' => $cursoOrigen->clases()->firstOrFail()->id,
+        'ciclo_lectivo' => 2027,
+        'estado' => 'cursando',
+    ]);
+
+    app(CambiarCursoAlumnoService::class)->handle($inscripcion, $cursoDestino, $preceptor, 'Cambio de turno solicitado');
+
+    expect($inscripcion->fresh()->curso_id)->toBe($cursoDestino->id)
+        ->and($inscripcion->fresh()->matricula_pagada)->toBeTrue()
+        ->and($cursada->fresh()->clase_id)->toBe($claseDestino->id)
+        ->and(AuditLog::query()->where('accion', 'cambio_curso_alumno')->where('entidad_id', $inscripcion->id)->exists())->toBeTrue();
 });

@@ -33,10 +33,23 @@
     </table>
 
     @if($situacion['carrera'])
+        @php
+            $fechaEmisionTexto = is_string($emitidoEn ?? null) && str_contains($emitidoEn, ' ')
+                ? explode(' ', trim($emitidoEn))[0]
+                : (string) ($emitidoEn ?? now()->format('d/m/Y'));
+
+            try {
+                $fechaEmision = \Illuminate\Support\Carbon::createFromFormat('!d/m/Y', $fechaEmisionTexto)->locale('es');
+            } catch (\Throwable) {
+                $fechaEmision = now()->locale('es');
+            }
+
+            $contador = 1;
+        @endphp
         <div class="meta">
-            <strong>ALUMNO:</strong> {{ mb_strtoupper($situacion['alumno']['apellido']) }}, {{ mb_strtoupper($situacion['alumno']['nombre']) }}<br>
+            <strong>ALUMNO:</strong> <span style="text-transform: uppercase;">{{ $situacion['alumno']['apellido'] }}, {{ $situacion['alumno']['nombre'] }}</span><br>
             <strong>D.N.I.:</strong> {{ $situacion['alumno']['dni'] }}<br>
-            <strong>FECHA DE EMISIÓN:</strong> {{ \Illuminate\Support\Carbon::createFromFormat('d/m/Y H:i', $emitidoEn)->format('d/m/Y') }}
+            <strong>FECHA DE EMISIÓN:</strong> {{ $fechaEmisionTexto }}
         </div>
 
         <h3 style="margin: 10px 0 5px; color: #1a4a8a;">Carrera: {{ $situacion['carrera']['nombre'] }}</h3>
@@ -45,7 +58,6 @@
                 <tr><th width="4%">N°</th><th>Espacio curricular</th><th width="12%">Régimen</th><th width="8%">Nota</th><th width="12%">Fecha</th><th width="14%">Condición</th><th width="18%">Equivalencia</th></tr>
             </thead>
             <tbody>
-                @php($contador = 1)
                 @foreach($situacion['modulos'] as $modulo)
                     @foreach($modulo['materias'] as $materia)
                         <tr class="{{ $loop->first && $contador > 1 ? 'separador-modulo' : '' }}">
@@ -63,7 +75,6 @@
         </table>
 
         <div class="footer-text">
-            @php($fechaEmision = \Illuminate\Support\Carbon::createFromFormat('d/m/Y H:i', $emitidoEn)->locale('es'))
             Certificado extendido en la ciudad de San Salvador de Jujuy, a los {{ $fechaEmision->format('d') }} días del mes de {{ $fechaEmision->translatedFormat('F') }} de {{ $fechaEmision->format('Y') }}.
         </div>
     @else

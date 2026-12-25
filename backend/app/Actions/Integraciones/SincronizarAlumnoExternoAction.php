@@ -2,6 +2,7 @@
 
 namespace App\Actions\Integraciones;
 
+use App\Actions\Academico\GenerarComisionesCursoAction;
 use App\Models\Alumno;
 use App\Models\AlumnoCarrera;
 use App\Models\AlumnoCurso;
@@ -19,6 +20,7 @@ class SincronizarAlumnoExternoAction
 {
     public function __construct(
         private readonly OdijEquivalenciaResolver $resolver,
+        private readonly GenerarComisionesCursoAction $generarComisionesCursoAction = new GenerarComisionesCursoAction,
     ) {}
 
     /**
@@ -383,6 +385,7 @@ class SincronizarAlumnoExternoAction
 
                 if ($curso->wasRecentlyCreated) {
                     $cursosCreados++;
+                    $this->generarComisionesCursoAction->handle($curso);
                 }
 
                 $odijInscripcionId = isset($insc['id']) && is_numeric($insc['id'])
