@@ -13,7 +13,7 @@ export function TrabajoPracticoCard({ tps = [] }: { tps?: TrabajoPracticoAgenda[
                     </h2>
                     <p className="mt-0.5 text-sm text-muted-foreground">Trabajos asociados a las materias del curso.</p>
                 </div>
-                <Badge variant="default" className="font-mono tabular-nums">{tps.length}</Badge>
+                <Badge variant="default" className="tabular-nums">{tps.length}</Badge>
             </div>
 
             <div className="p-4 sm:p-5">

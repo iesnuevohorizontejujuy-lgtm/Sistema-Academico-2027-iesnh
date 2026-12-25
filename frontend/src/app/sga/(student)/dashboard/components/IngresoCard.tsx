@@ -61,7 +61,7 @@ export function IngresoCard({ docsIngreso = {} }: { docsIngreso?: DocumentacionI
               style={{ width: `${percentage}%` }}
             />
           </div>
-          <span className="font-mono text-xs font-semibold tabular-nums text-primary">
+          <span className="text-xs font-semibold tabular-nums text-primary">
             {percentage}%
           </span>
         </div>

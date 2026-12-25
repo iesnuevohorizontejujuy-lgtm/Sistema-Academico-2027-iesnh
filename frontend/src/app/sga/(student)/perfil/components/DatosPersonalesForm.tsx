@@ -126,7 +126,7 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
                     {proximaEdicionDatosPersonales && !puedeEditarDatosPersonales ? (
                         <div className="mt-4 rounded-xl border border-border border-l-4 border-l-warning bg-muted/40 p-3.5 text-xs leading-5 text-muted-foreground">
                             Vas a poder volver a modificar tus datos personales desde el{' '}
-                            <strong className="font-mono font-semibold text-foreground">
+                            <strong className="font-semibold tabular-nums text-foreground">
                                 {new Date(`${proximaEdicionDatosPersonales}T00:00:00`).toLocaleDateString('es-AR')}
                             </strong>.
                         </div>

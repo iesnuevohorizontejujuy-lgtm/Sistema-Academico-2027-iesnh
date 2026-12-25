@@ -21,7 +21,7 @@ export function CursoActualmenteCard({ materia }: { materia: HistorialMateria })
             <div className="flex min-w-0 items-start justify-between gap-3">
                 <div className="min-w-0">
                     <h3 className="truncate text-base font-semibold text-foreground" title={materia.materia}>{materia.materia}</h3>
-                    <p className="mt-1 font-mono text-xs text-muted-foreground">Ciclo {materia.anio_cursada ?? '—'}</p>
+                    <p className="mt-1 text-xs tabular-nums text-muted-foreground">Ciclo {materia.anio_cursada ?? '—'}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-secondary-container/20 px-2.5 py-0.5 text-xs font-semibold text-secondary">Cursando</span>
             </div>
@@ -29,7 +29,7 @@ export function CursoActualmenteCard({ materia }: { materia: HistorialMateria })
             <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between gap-3 text-xs">
                     <span className="flex items-center gap-1.5 font-medium text-muted-foreground"><BarChart3 className="size-3.5 text-secondary" aria-hidden="true" />Asistencia</span>
-                    <span className="font-mono font-semibold tabular-nums text-foreground">{asistencia}%</span>
+                    <span className="font-semibold tabular-nums text-foreground">{asistencia}%</span>
                 </div>
                 <div
                     role="progressbar"
@@ -50,7 +50,7 @@ export function CursoActualmenteCard({ materia }: { materia: HistorialMateria })
                         {notas.map((nota, index) => (
                             <div key={`${nota.nombre}-${index}`} className="min-w-0 rounded-xl bg-muted p-3">
                                 <dt className="truncate text-[10px] text-muted-foreground" title={nota.nombre}>{nota.nombre}</dt>
-                                <dd className={`mt-1 font-mono text-base font-semibold tabular-nums ${notaClass(nota.valor)}`}>{nota.valor}</dd>
+                                <dd className={`mt-1 text-base font-semibold tabular-nums ${notaClass(nota.valor)}`}>{nota.valor}</dd>
                             </div>
                         ))}
                     </dl>

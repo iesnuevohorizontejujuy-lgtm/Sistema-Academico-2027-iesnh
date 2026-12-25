@@ -47,7 +47,7 @@ export function EgresadoHistorialView({
                     <div className="flex items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-5 shadow-2xs">
                         <div>
                             <dt className="text-xs text-muted-foreground">Materias cursadas</dt>
-                            <dd className="mt-1 font-mono text-2xl tabular-nums text-primary">{finalizadas.length}</dd>
+                            <dd className="mt-1 text-2xl font-semibold tabular-nums text-primary">{finalizadas.length}</dd>
                         </div>
                         <span className="flex size-10 items-center justify-center rounded-full bg-muted text-secondary">
                             <BookOpenCheck className="size-5" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function EgresadoHistorialView({
                     <div className="flex items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-5 shadow-2xs">
                         <div>
                             <dt className="text-xs text-muted-foreground">Materias aprobadas</dt>
-                            <dd className="mt-1 font-mono text-2xl tabular-nums text-primary">{aprobadas}</dd>
+                            <dd className="mt-1 text-2xl font-semibold tabular-nums text-primary">{aprobadas}</dd>
                         </div>
                         <span className="flex size-10 items-center justify-center rounded-full bg-muted text-secondary">
                             <Award className="size-5" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function EgresadoHistorialView({
                     <div className="flex items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-5 shadow-2xs">
                         <div>
                             <dt className="text-xs text-muted-foreground">Promedio general</dt>
-                            <dd className="mt-1 font-mono text-2xl tabular-nums text-primary">{promedio}</dd>
+                            <dd className="mt-1 text-2xl font-semibold tabular-nums text-primary">{promedio}</dd>
                         </div>
                         <span className="flex size-10 items-center justify-center rounded-full bg-muted text-secondary">
                             <BarChart3 className="size-5" aria-hidden="true" />

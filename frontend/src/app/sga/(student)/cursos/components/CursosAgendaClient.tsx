@@ -5,6 +5,14 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, GraduationCap } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { ProximoExamenCard } from './ProximoExamenCard';
 import { TrabajoPracticoCard } from './TrabajoPractico';
@@ -223,7 +231,7 @@ export default function CursosAgendaClient({
               })}
             </nav>
           ) : (
-            <span className="rounded-full bg-muted px-3 py-1 font-mono text-xs font-medium text-muted-foreground">
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
               {cursoLabel}
             </span>
           )}
@@ -253,7 +261,7 @@ export default function CursosAgendaClient({
                   onClick={() => setSelectedKey(mat.key)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'flex items-center justify-between gap-3 rounded-[20px] bg-card p-5 text-left shadow-2xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'sga-card-interactive flex items-center justify-between gap-3 rounded-[20px] bg-card p-5 text-left shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
                       ? 'border-2 border-secondary'
                       : 'border border-border hover:border-secondary',
@@ -273,7 +281,7 @@ export default function CursosAgendaClient({
                     </span>
                   </div>
 
-                  <span className="shrink-0 rounded-full bg-secondary-container/25 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-primary">
+                  <span className="shrink-0 rounded-full bg-secondary-container/25 px-2.5 py-1 text-xs font-semibold tabular-nums text-primary">
                     {mat.proximoSlot}
                   </span>
                 </button>
@@ -284,8 +292,9 @@ export default function CursosAgendaClient({
           {/* Derecha (5 cols): Panel limpio de detalle de la materia seleccionada */}
           {selectedMateria && (
             <section
+              key={selectedMateria.key}
               aria-label="Detalle de cursado"
-              className="flex flex-col gap-5 rounded-[20px] border border-border bg-card p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:col-span-5"
+              className="sga-panel-enter flex flex-col gap-5 rounded-[20px] border border-border bg-card p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:col-span-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
@@ -294,7 +303,7 @@ export default function CursosAgendaClient({
                     {selectedMateria.nombre}
                   </h2>
                 </div>
-                <span className="shrink-0 rounded-full bg-secondary-container/25 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-primary">
+                <span className="shrink-0 rounded-full bg-secondary-container/25 px-3 py-1 text-xs font-semibold tabular-nums text-primary">
                   {selectedMateria.encuentros.length}{' '}
                   {selectedMateria.encuentros.length === 1 ? 'clase/sem' : 'clases/sem'}
                 </span>
@@ -317,28 +326,34 @@ export default function CursosAgendaClient({
 
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-foreground">Encuentros semanales</p>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left">
-                    <thead>
-                      <tr className="border-b border-border text-xs font-semibold text-muted-foreground">
-                        <th className="py-2 pr-3 font-semibold">Día</th>
-                        <th className="py-2 pr-3 font-semibold">Horario</th>
-                        <th className="py-2 font-semibold">Aula</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/60 text-sm">
+                <div className="overflow-hidden rounded-xl border border-border bg-card">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="h-11 border-r border-border/60 px-4 font-bold text-foreground">
+                          Día
+                        </TableHead>
+                        <TableHead className="h-11 px-4">Horario</TableHead>
+                        <TableHead className="h-11 px-4">Aula</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {selectedMateria.encuentros.map((enc, idx) => (
-                        <tr key={`${enc.diaKey}-${enc.horaInicio}-${idx}`}>
-                          <td className="py-2.5 pr-3 font-medium text-foreground">{enc.diaFull}</td>
-                          <td className="py-2.5 pr-3 font-mono text-xs tabular-nums text-muted-foreground">
+                        <TableRow key={`${enc.diaKey}-${enc.horaInicio}-${idx}`} className="h-12">
+                          <TableCell className="border-r border-border/60 px-4 py-2.5 font-semibold text-foreground">
+                            {enc.diaFull}
+                          </TableCell>
+                          <TableCell className="px-4 py-2.5 text-xs tabular-nums text-muted-foreground">
                             {enc.horaInicio}
                             {enc.horaFin !== '—' ? ` – ${enc.horaFin}` : ''}
-                          </td>
-                          <td className="py-2.5 text-xs text-secondary">{enc.aula}</td>
-                        </tr>
+                          </TableCell>
+                          <TableCell className="px-4 py-2.5 text-xs font-medium text-secondary">
+                            {enc.aula}
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </div>
 

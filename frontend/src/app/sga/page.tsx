@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import Image from 'next/image';
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { BrandSplashLoader } from '@/components/brand-splash-loader';
 import { loginAction } from './actions';
 
 export default function SgaLogin() {
@@ -14,10 +15,11 @@ export default function SgaLogin() {
       id="contenido-principal"
       className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-8"
     >
-      <article className="flex w-full max-w-md flex-col gap-6 rounded-[20px] border border-border-strong/70 bg-card p-6 shadow-sm sm:p-8">
+      {isPending ? <BrandSplashLoader overlay label="Ingresando al portal académico…" /> : null}
+      <article className="sga-route-enter flex w-full max-w-md flex-col gap-6 rounded-[20px] border border-border-strong/70 bg-card p-6 shadow-sm sm:p-8">
         {/* Identidad institucional */}
         <header className="flex flex-col items-center gap-3 text-center">
-          <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-2xs ring-1 ring-border">
+          <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-card p-1 shadow-2xs ring-1 ring-border">
             <Image
               src="/IsnhLogo.png"
               width={64}
@@ -111,7 +113,7 @@ export default function SgaLogin() {
           <p className="text-xs text-muted-foreground">
             ¿Primera vez en el sistema o no podés acceder? Comunicate con Alumnado.
           </p>
-          <span className="font-mono text-xs font-medium text-secondary">
+          <span className="text-xs font-medium text-secondary">
             alumnado@iesnh.edu.ar
           </span>
         </footer>

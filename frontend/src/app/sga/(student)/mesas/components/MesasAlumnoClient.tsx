@@ -172,7 +172,7 @@ function MesaCard({
   return (
     <article
       className={cn(
-        'flex flex-col justify-between gap-3.5 rounded-[20px] border bg-card p-5 shadow-2xs transition-colors motion-reduce:transition-none',
+        'sga-card-interactive flex flex-col justify-between gap-3.5 rounded-[20px] border bg-card p-5 shadow-2xs',
         enCarrito ? 'border-secondary' : 'border-border hover:border-border-strong',
       )}
     >
@@ -184,12 +184,12 @@ function MesaCard({
               {group.condicion ? ` · ${group.condicion.charAt(0).toUpperCase() + group.condicion.slice(1)}` : ''}
             </span>
             <h3 className="text-sm font-semibold leading-snug text-foreground">{materia}</h3>
-            <p className="truncate font-mono text-xs tabular-nums text-muted-foreground">
+            <p className="truncate text-xs tabular-nums text-muted-foreground">
               {[hora, selectedMesa.aula || null].filter(Boolean).join(' · ')}
             </p>
           </div>
 
-          <span className="shrink-0 rounded-full bg-secondary-container/25 px-2.5 py-1 font-mono text-xs font-semibold leading-none tabular-nums text-primary">
+          <span className="shrink-0 rounded-full bg-secondary-container/25 px-2.5 py-1 text-xs font-semibold leading-none tabular-nums text-primary">
             {fecha}
           </span>
         </div>
@@ -216,7 +216,7 @@ function MesaCard({
                   )}
                 >
                   <span>{llamadoLabel(opcion.llamado)}</span>
-                  <span className="font-mono tabular-nums opacity-85">{shortDate(opcion.fecha)}</span>
+                  <span className="tabular-nums opacity-85">{shortDate(opcion.fecha)}</span>
                 </button>
               );
             })}
@@ -250,7 +250,7 @@ function MesaCard({
             <dl className="grid grid-cols-1 gap-3 rounded-xl bg-muted p-4 text-xs sm:grid-cols-2">
               <div>
                 <dt className="text-muted-foreground">Fecha y hora</dt>
-                <dd className="mt-0.5 font-mono font-semibold tabular-nums text-foreground">
+                <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
                   {fecha} · {hora}
                 </dd>
               </div>
@@ -602,7 +602,7 @@ export function MesasAlumnoClient({
                       Inscripción pendiente de pago · {convNombre}
                     </p>
                     {Number(ficha.monto) > 0 && (
-                      <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-primary">
+                      <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary">
                         ${Number(ficha.monto).toLocaleString('es-AR')}
                       </span>
                     )}
@@ -665,7 +665,7 @@ export function MesasAlumnoClient({
             <span>Disponibles</span>
             <span
               className={cn(
-                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                 activeTab === 'disponibles'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground',
@@ -681,7 +681,7 @@ export function MesasAlumnoClient({
             <span>Mis inscripciones</span>
             <span
               className={cn(
-                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                 activeTab === 'inscripciones'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground',
@@ -692,7 +692,7 @@ export function MesasAlumnoClient({
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="disponibles" className="m-0 space-y-5">
+        <TabsContent value="disponibles" className="sga-panel-enter m-0 space-y-5">
           {mesasDisponibles.length > 6 && (
             <div className="relative max-w-sm">
               <Search
@@ -778,8 +778,9 @@ export function MesasAlumnoClient({
                   >
                     <span>Mi inscripción</span>
                     <span
+                      key={carritoIds.length}
                       className={cn(
-                        'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                        'sga-badge-pop inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                         rightTab === 'carrito'
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground',
@@ -804,7 +805,7 @@ export function MesasAlumnoClient({
                     <span>Permisos</span>
                     <span
                       className={cn(
-                        'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                        'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                         rightTab === 'permisos'
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground',
@@ -829,7 +830,7 @@ export function MesasAlumnoClient({
                         para abonarlas juntas en un solo pago.
                       </p>
                       {montoUnitario > 0 && (
-                        <span className="mt-3 rounded-full bg-muted px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
+                        <span className="mt-3 rounded-full bg-muted px-3 py-1 text-xs font-medium tabular-nums text-muted-foreground">
                           {esPorMesa
                             ? `Arancel: $${montoUnitario.toLocaleString('es-AR')} por materia`
                             : `Arancel único: $${montoUnitario.toLocaleString('es-AR')} · Hasta ${maxPorFicha} materias`}
@@ -847,13 +848,13 @@ export function MesasAlumnoClient({
                           return (
                             <div
                               key={id}
-                              className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-3"
+                              className="sga-item-enter flex items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-3"
                             >
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-semibold text-foreground">
                                   {nombre}
                                 </p>
-                                <p className="truncate font-mono text-xs tabular-nums text-muted-foreground">
+                                <p className="truncate text-xs tabular-nums text-muted-foreground">
                                   {formatFecha(mesa.fecha)} · {llamadoLabel(mesa.llamado)}
                                 </p>
                               </div>
@@ -873,14 +874,14 @@ export function MesasAlumnoClient({
                       <div className="space-y-1.5 border-t border-border pt-3 text-xs">
                         <div className="flex items-center justify-between text-muted-foreground">
                           <span>Materias seleccionadas</span>
-                          <span className="font-mono font-semibold tabular-nums text-foreground">
+                          <span className="font-semibold tabular-nums text-foreground">
                             {yaInscriptas + carritoIds.length} / {maxPorFicha}
                           </span>
                         </div>
                         {yaInscriptas > 0 && (
                           <div className="flex items-center justify-between text-muted-foreground">
                             <span>Ya inscriptas en convocatoria</span>
-                            <span className="font-mono tabular-nums text-foreground">
+                            <span className="tabular-nums text-foreground">
                               {yaInscriptas}
                             </span>
                           </div>
@@ -892,14 +893,14 @@ export function MesasAlumnoClient({
                                 ? 'Arancel por materia'
                                 : `Arancel convocatoria (hasta ${maxPorFicha})`}
                             </span>
-                            <span className="font-mono tabular-nums text-foreground">
+                            <span className="tabular-nums text-foreground">
                               ${montoUnitario.toLocaleString('es-AR')}
                             </span>
                           </div>
                         )}
                         <div className="flex items-center justify-between pt-1 text-sm font-semibold">
                           <span className="text-foreground">Total a pagar</span>
-                          <span className="font-mono tabular-nums text-primary">
+                          <span className="tabular-nums text-primary">
                             {totalCarrito > 0
                               ? `$${totalCarrito.toLocaleString('es-AR')}`
                               : 'Sin arancel'}
@@ -991,7 +992,7 @@ export function MesasAlumnoClient({
           </div>
         </TabsContent>
 
-        <TabsContent value="inscripciones" className="m-0 space-y-4">
+        <TabsContent value="inscripciones" className="sga-panel-enter m-0 space-y-4">
           {misInscripciones.length === 0 ? (
             <div className="flex flex-col items-center rounded-[20px] border border-dashed border-border bg-card px-5 py-12 text-center">
               <ClipboardCheck className="mb-3 size-7 text-muted-foreground/50" aria-hidden="true" />
@@ -1006,7 +1007,7 @@ export function MesasAlumnoClient({
             <>
               {misInscripciones.length > 6 && (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="font-mono text-xs tabular-nums text-muted-foreground">
+                  <p className="text-xs tabular-nums text-muted-foreground">
                     {inscripcionesFiltradas.length}{' '}
                     {inscripcionesFiltradas.length === 1 ? 'inscripción' : 'inscripciones'}
                   </p>
@@ -1070,7 +1071,7 @@ export function MesasAlumnoClient({
                                   className="flex items-center justify-between gap-2"
                                 >
                                   <span className="truncate font-medium">{d.nombre}</span>
-                                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+                                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
                                     {[
                                       d.llamado ? llamadoLabel(d.llamado) : null,
                                       d.fecha ? shortDate(d.fecha) : null,
@@ -1085,7 +1086,7 @@ export function MesasAlumnoClient({
                           <dl className="mt-3 grid grid-cols-2 gap-3 text-xs text-muted-foreground">
                             <div>
                               <dt>Fecha</dt>
-                              <dd className="mt-0.5 font-mono font-medium text-foreground">
+                              <dd className="mt-0.5 font-medium tabular-nums text-foreground">
                                 {detalles.length > 1
                                   ? Array.from(
                                       new Set(detalles.map((d) => shortDate(d.fecha))),
@@ -1101,7 +1102,7 @@ export function MesasAlumnoClient({
                             </div>
                             <div>
                               <dt>Nota</dt>
-                              <dd className="mt-0.5 font-mono font-medium tabular-nums text-foreground">
+                              <dd className="mt-0.5 font-medium tabular-nums text-foreground">
                                 {inscripcion.nota ?? '—'}
                               </dd>
                             </div>
@@ -1121,136 +1122,118 @@ export function MesasAlumnoClient({
                   </div>
 
                   <div className="hidden overflow-hidden rounded-[20px] border border-border bg-card shadow-2xs md:block">
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="border-b border-border hover:bg-transparent">
-                            <TableHead className="h-11 px-5 text-xs font-semibold text-muted-foreground">
-                              Convocatoria
-                            </TableHead>
-                            <TableHead className="h-11 px-3 text-xs font-semibold text-muted-foreground">
-                              Materias
-                            </TableHead>
-                            <TableHead className="h-11 px-3 text-xs font-semibold text-muted-foreground">
-                              Fecha
-                            </TableHead>
-                            <TableHead className="h-11 px-3 text-xs font-semibold text-muted-foreground">
-                              Llamado
-                            </TableHead>
-                            <TableHead className="h-11 px-3 text-xs font-semibold text-muted-foreground">
-                              Pago
-                            </TableHead>
-                            <TableHead className="h-11 px-3 text-xs font-semibold text-muted-foreground">
-                              Estado
-                            </TableHead>
-                            <TableHead className="h-11 px-3 text-right text-xs font-semibold text-muted-foreground">
-                              Nota
-                            </TableHead>
-                            <TableHead className="h-11 px-5 text-right text-xs font-semibold text-muted-foreground">
-                              Acciones
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {inscripcionesVisibles.map((inscripcion) => {
-                            const mesa = inscripcion.mesa_examen;
-                            const detalles = inscripcion.materias_detalle ?? [];
-                            const esMultiMateria = detalles.length > 1;
-                            const condicion = inscripcion.condicion_examen
-                              ? inscripcion.condicion_examen.charAt(0).toUpperCase() +
-                                inscripcion.condicion_examen.slice(1)
-                              : null;
-                            const convocatoriaLabel =
-                              inscripcion.convocatoria_nombre ||
-                              convocatoria?.nombre ||
-                              'Convocatoria';
-                            const fechaTexto = esMultiMateria
-                              ? Array.from(
-                                  new Set(detalles.map((d) => shortDate(d.fecha))),
-                                ).join(' · ')
-                              : formatFecha(mesa?.fecha || inscripcion.fecha);
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="hover:bg-transparent">
+                          <TableHead className="h-14 border-r border-border/60 font-bold text-foreground">
+                            Convocatoria
+                          </TableHead>
+                          <TableHead className="h-14">Materias</TableHead>
+                          <TableHead className="h-14">Fecha</TableHead>
+                          <TableHead className="h-14">Llamado</TableHead>
+                          <TableHead className="h-14">Pago</TableHead>
+                          <TableHead className="h-14">Estado</TableHead>
+                          <TableHead className="h-14 text-right">Nota</TableHead>
+                          <TableHead className="h-14 text-right">Acciones</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {inscripcionesVisibles.map((inscripcion) => {
+                          const mesa = inscripcion.mesa_examen;
+                          const detalles = inscripcion.materias_detalle ?? [];
+                          const esMultiMateria = detalles.length > 1;
+                          const condicion = inscripcion.condicion_examen
+                            ? inscripcion.condicion_examen.charAt(0).toUpperCase() +
+                              inscripcion.condicion_examen.slice(1)
+                            : null;
+                          const convocatoriaLabel =
+                            inscripcion.convocatoria_nombre ||
+                            convocatoria?.nombre ||
+                            'Convocatoria';
+                          const fechaTexto = esMultiMateria
+                            ? Array.from(
+                                new Set(detalles.map((d) => shortDate(d.fecha))),
+                              ).join(' · ')
+                            : formatFecha(mesa?.fecha || inscripcion.fecha);
 
-                            return (
-                              <TableRow key={inscripcion.id} className="min-h-14 hover:bg-muted/40">
-                                <TableCell className="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-muted-foreground">
-                                  <span className="block font-semibold text-secondary">
-                                    {convocatoriaLabel}
+                          return (
+                            <TableRow key={inscripcion.id} className="min-h-14">
+                              <TableCell className="border-r border-border/60 text-xs font-medium text-muted-foreground">
+                                <span className="block font-semibold text-foreground">
+                                  {convocatoriaLabel}
+                                </span>
+                                {inscripcion.estado === 'pago_pendiente' &&
+                                Number(inscripcion.monto ?? 0) > 0 ? (
+                                  <span className="block text-[11px] tabular-nums text-muted-foreground">
+                                    ${Number(inscripcion.monto).toLocaleString('es-AR')}
                                   </span>
-                                  {inscripcion.estado === 'pago_pendiente' &&
-                                  Number(inscripcion.monto ?? 0) > 0 ? (
-                                    <span className="block font-mono text-[11px] tabular-nums text-muted-foreground">
-                                      ${Number(inscripcion.monto).toLocaleString('es-AR')}
+                                ) : null}
+                              </TableCell>
+                              <TableCell className="max-w-[280px] whitespace-normal font-semibold text-foreground">
+                                {esMultiMateria ? (
+                                  <div className="space-y-1">
+                                    <span className="block text-[11px] font-medium text-muted-foreground">
+                                      {detalles.length} materias seleccionadas
                                     </span>
-                                  ) : null}
-                                </TableCell>
-                                <TableCell className="max-w-[280px] px-3 py-3.5 font-semibold text-foreground">
-                                  {esMultiMateria ? (
-                                    <div className="space-y-1">
-                                      <span className="block text-[11px] font-medium text-muted-foreground">
-                                        {detalles.length} materias seleccionadas
-                                      </span>
-                                      <ul className="space-y-0.5 text-xs font-semibold text-foreground">
-                                        {detalles.map((d, idx) => (
-                                          <li key={`${d.nombre}-${idx}`} className="truncate">
-                                            {d.nombre}
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    </div>
-                                  ) : (
-                                    mesa?.materia?.nombre || inscripcion.materia_nombre || '—'
-                                  )}
-                                </TableCell>
-                                <TableCell className="whitespace-nowrap px-3 py-3.5 font-mono text-xs tabular-nums text-muted-foreground">
-                                  {fechaTexto}
-                                </TableCell>
-                                <TableCell className="whitespace-nowrap px-3 py-3.5 text-xs text-muted-foreground">
-                                  <span className="block">
-                                    {llamadoLabel(mesa?.llamado || inscripcion.llamado)}
+                                    <ul className="space-y-0.5 text-xs font-semibold text-foreground">
+                                      {detalles.map((d, idx) => (
+                                        <li key={`${d.nombre}-${idx}`} className="truncate">
+                                          {d.nombre}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ) : (
+                                  mesa?.materia?.nombre || inscripcion.materia_nombre || '—'
+                                )}
+                              </TableCell>
+                              <TableCell className="text-xs tabular-nums text-muted-foreground">
+                                {fechaTexto}
+                              </TableCell>
+                              <TableCell className="text-xs text-muted-foreground">
+                                <span className="block">
+                                  {llamadoLabel(mesa?.llamado || inscripcion.llamado)}
+                                </span>
+                                {condicion ? (
+                                  <span className="block text-[11px] opacity-80">
+                                    {condicion}
                                   </span>
-                                  {condicion ? (
-                                    <span className="block text-[11px] opacity-80">
-                                      {condicion}
-                                    </span>
-                                  ) : null}
-                                </TableCell>
-                                <TableCell className="whitespace-nowrap px-3 py-3.5">
-                                  {pagoBadge(inscripcion.payment_status)}
-                                </TableCell>
-                                <TableCell className="whitespace-nowrap px-3 py-3.5">
-                                  {estadoBadge(inscripcion.estado)}
-                                </TableCell>
-                                <TableCell className="whitespace-nowrap px-3 py-3.5 text-right font-mono font-semibold tabular-nums">
-                                  {inscripcion.nota ?? '—'}
-                                </TableCell>
-                                <TableCell className="whitespace-nowrap px-5 py-3.5 text-right">
-                                  <InscripcionActions
-                                    inscripcion={inscripcion}
-                                    onRetry={(ids) => ejecutarCheckoutMesas(ids, null)}
-                                    retrying={isPending}
-                                    compact
-                                  />
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
-                    </div>
+                                ) : null}
+                              </TableCell>
+                              <TableCell>
+                                {pagoBadge(inscripcion.payment_status)}
+                              </TableCell>
+                              <TableCell>
+                                {estadoBadge(inscripcion.estado)}
+                              </TableCell>
+                              <TableCell className="text-right font-semibold tabular-nums">
+                                {inscripcion.nota ?? '—'}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <InscripcionActions
+                                  inscripcion={inscripcion}
+                                  onRetry={(ids) => ejecutarCheckoutMesas(ids, null)}
+                                  retrying={isPending}
+                                  compact
+                                />
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
 
-                    {inscripcionesFiltradas.length > 10 && (
-                      <TablePagination
-                        totalItems={inscripcionesFiltradas.length}
-                        page={safePage}
-                        pageSize={pageSize}
-                        onPageChange={setPage}
-                        onPageSizeChange={(next) => {
-                          setPageSize(next);
-                          setPage(0);
-                        }}
-                        itemLabel="inscripciones"
-                      />
-                    )}
+                    <TablePagination
+                      totalItems={inscripcionesFiltradas.length}
+                      page={safePage}
+                      pageSize={pageSize}
+                      onPageChange={setPage}
+                      onPageSizeChange={(next) => {
+                        setPageSize(next);
+                        setPage(0);
+                      }}
+                      itemLabel="inscripciones"
+                    />
                   </div>
                 </>
               )}

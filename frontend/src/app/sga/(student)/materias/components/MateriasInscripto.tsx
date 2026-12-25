@@ -98,7 +98,7 @@ export function InscripcionAlert({
             className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent pb-2.5 text-sm font-semibold text-muted-foreground transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>Habilitadas</span>
-            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums text-muted-foreground">
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-semibold leading-none tabular-nums text-muted-foreground">
               {disponiblesCount}
             </span>
           </Link>
@@ -108,7 +108,7 @@ export function InscripcionAlert({
             className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent pb-2.5 text-sm font-semibold text-muted-foreground transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>Inhabilitadas</span>
-            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums text-muted-foreground">
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-semibold leading-none tabular-nums text-muted-foreground">
               {bloqueadasCount}
             </span>
           </Link>
@@ -118,7 +118,7 @@ export function InscripcionAlert({
             className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-primary pb-2.5 text-sm font-semibold text-primary"
           >
             <span>Materias inscriptas</span>
-            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums text-primary-foreground">
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-none tabular-nums text-primary-foreground">
               {misInscripciones.length}
             </span>
           </span>
@@ -164,7 +164,7 @@ export function InscripcionAlert({
                 return (
                   <article
                     key={insc.id}
-                    className="flex items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-5 shadow-2xs transition-colors motion-reduce:transition-none hover:border-border-strong"
+                    className="sga-card-interactive flex items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-5 shadow-2xs hover:border-border-strong"
                   >
                     <div className="min-w-0 space-y-1">
                       <span className="block truncate text-xs font-semibold text-secondary">
@@ -199,7 +199,7 @@ export function InscripcionAlert({
         <div className="flex flex-col gap-4 rounded-[20px] border border-border bg-card p-5 shadow-2xs">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-display text-base text-foreground">Comprobantes</h2>
-            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums text-primary-foreground">
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-none tabular-nums text-primary-foreground">
               {ordenes.length}
             </span>
           </div>
@@ -236,7 +236,7 @@ export function InscripcionAlert({
                         {approved ? 'Aprobada' : 'Pendiente'}
                       </Badge>
                     </div>
-                    <p className="font-mono text-[11px] text-muted-foreground">
+                    <p className="text-[11px] tabular-nums text-muted-foreground">
                       {orden.exenta_pago
                         ? 'Matrícula bonificada / exenta'
                         : `$${Number(orden.monto).toLocaleString('es-AR')}`}
@@ -294,7 +294,7 @@ export function InscripcionAlert({
                   <Badge variant="warning">Recursada</Badge>
                 ) : null}
                 {detalleInsc.ciclo_lectivo ? (
-                  <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs tabular-nums text-muted-foreground">
                     Ciclo {detalleInsc.ciclo_lectivo}
                   </span>
                 ) : null}

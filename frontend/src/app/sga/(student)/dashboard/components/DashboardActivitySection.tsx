@@ -108,10 +108,11 @@ export function DashboardActivitySection({
 
       {activeTab === 'mesas' ? (
         <div
+          key="mesas"
           id="agenda-panel-mesas"
           role="tabpanel"
           aria-labelledby="agenda-tab-mesas"
-          className="flex flex-col gap-2.5"
+          className="sga-panel-enter flex flex-col gap-2.5"
         >
           {proximasMesas.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border px-5 py-8 text-center">
@@ -146,7 +147,7 @@ export function DashboardActivitySection({
                     <h3 className="truncate text-sm font-semibold text-foreground">
                       {mesa.materia}
                     </h3>
-                    <p className="truncate font-mono text-xs tabular-nums text-muted-foreground">
+                    <p className="truncate text-xs tabular-nums text-muted-foreground">
                       {meta || 'Examen final'}
                     </p>
                   </div>
@@ -179,10 +180,11 @@ export function DashboardActivitySection({
         </div>
       ) : (
         <div
+          key="cursado"
           id="agenda-panel-cursado"
           role="tabpanel"
           aria-labelledby="agenda-tab-cursado"
-          className="flex flex-col gap-2.5"
+          className="sga-panel-enter flex flex-col gap-2.5"
         >
           {materiasEnCurso.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border px-5 py-8 text-center">
@@ -214,7 +216,7 @@ export function DashboardActivitySection({
                     <h3 className="truncate text-sm font-semibold text-foreground">
                       {materia.nombre}
                     </h3>
-                    <p className="truncate font-mono text-xs tabular-nums text-muted-foreground">
+                    <p className="truncate text-xs tabular-nums text-muted-foreground">
                       {meta || 'Cursada regular'}
                     </p>
                   </div>

@@ -58,7 +58,7 @@ export function MateriasViewNav({
             <span className="whitespace-nowrap">{item.label}</span>
             <span
               className={cn(
-                'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold tabular-nums',
+                'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                 active
                   ? 'bg-secondary-container/25 text-secondary dark:bg-primary-container dark:text-on-primary-container'
                   : 'bg-card/80 text-muted-foreground',

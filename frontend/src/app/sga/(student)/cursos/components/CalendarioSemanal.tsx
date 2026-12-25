@@ -40,7 +40,7 @@ export function CalendarioSemanal({ horarios = {} }: { horarios?: HorariosSemana
                             <h3 id={`dia-${dia}`} className="text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
                                 {dia}
                             </h3>
-                            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{clases.length}</span>
+                            <span className="text-[11px] tabular-nums text-muted-foreground">{clases.length}</span>
                         </div>
 
                         <div className="space-y-2 p-2 md:min-h-44">
@@ -56,7 +56,7 @@ export function CalendarioSemanal({ horarios = {} }: { horarios?: HorariosSemana
                                         <div className="flex items-center gap-2">
                                             <Clock3 className="size-3.5 shrink-0 text-secondary" aria-hidden="true" />
                                             <dt className="sr-only">Horario</dt>
-                                            <dd className="font-mono tabular-nums">
+                                            <dd className="tabular-nums">
                                                 {formatTime(clase.hora_inicio)}–{formatTime(clase.hora_fin)}
                                             </dd>
                                         </div>

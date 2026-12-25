@@ -53,7 +53,7 @@ export function KpiCards({ stats }: { stats: DashboardKpis }) {
                         <p className="text-xs text-muted-foreground font-medium leading-tight truncate">
                             {label}
                         </p>
-                        <p className={`text-2xl font-mono ${colorClass} leading-7 mt-1 tabular-nums`}>
+                        <p className={`text-2xl font-semibold ${colorClass} leading-7 mt-1 tabular-nums`}>
                             {stats[key] ?? 0}
                         </p>
                     </div>

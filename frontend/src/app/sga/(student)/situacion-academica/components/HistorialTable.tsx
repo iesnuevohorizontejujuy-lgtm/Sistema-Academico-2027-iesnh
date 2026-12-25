@@ -242,7 +242,7 @@ export function HistorialTable({
                       <span
                         aria-label={notaInfo.hasNota ? `Nota ${notaInfo.label}` : 'Sin calificación'}
                         className={cn(
-                          'flex size-10 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-semibold tabular-nums',
+                          'flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold tabular-nums',
                           notaInfo.hasNota && isAprobada && 'bg-primary text-primary-foreground',
                           notaInfo.hasNota && isRegular && 'bg-secondary text-secondary-foreground',
                           notaInfo.hasNota && isLibre && 'bg-error-container text-on-error-container',

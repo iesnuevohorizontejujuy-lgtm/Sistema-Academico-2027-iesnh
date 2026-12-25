@@ -71,6 +71,9 @@
   --shadow-2xl: 0 24px 60px rgb(0 44 75 / 0.16);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
+  --motion-duration-fast: 160ms;
+  --motion-duration-base: 220ms;
+  --motion-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
@@ -253,9 +256,162 @@
     animation: expand-line 3.5s ease-in-out infinite;
   }
 
+  /* Sistema de movimiento — Perfil A · Editorial sutil (160–220ms) */
+  @keyframes sga-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes sga-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes sga-career-in {
+    from {
+      opacity: 0;
+      transform: translateX(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes sga-badge-pop {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.06);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .sga-route-enter {
+    animation: sga-fade-up var(--motion-duration-base) var(--motion-ease-editorial);
+  }
+
+  .sga-panel-enter {
+    animation: sga-fade-up 200ms var(--motion-ease-editorial);
+  }
+
+  .sga-item-enter {
+    animation: sga-item-in 200ms var(--motion-ease-editorial);
+  }
+
+  .sga-career-enter {
+    animation: sga-career-in var(--motion-duration-base) var(--motion-ease-editorial);
+  }
+
+  .sga-badge-pop {
+    animation: sga-badge-pop var(--motion-duration-fast) var(--motion-ease-editorial);
+  }
+
+  .sga-card-interactive {
+    transition:
+      transform var(--motion-duration-fast) var(--motion-ease-editorial),
+      border-color var(--motion-duration-fast) ease,
+      box-shadow var(--motion-duration-fast) ease,
+      background-color var(--motion-duration-fast) ease;
+  }
+
+  .sga-card-interactive:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Splash institucional de entrada (estilo Brevo, Editorial sutil) */
+  @keyframes sga-splash-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    50% {
+      transform: scale(1.04);
+      opacity: 0.92;
+    }
+  }
+
+  @keyframes sga-splash-ring {
+    0% {
+      transform: scale(0.92);
+      opacity: 0.55;
+    }
+
+    70% {
+      transform: scale(1.24);
+      opacity: 0;
+    }
+
+    100% {
+      transform: scale(1.24);
+      opacity: 0;
+    }
+  }
+
+  @keyframes sga-splash-bar {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    100% {
+      transform: translateX(260%);
+    }
+  }
+
+  .sga-splash-breathe {
+    animation: sga-splash-breathe 2.2s var(--motion-ease-editorial) infinite;
+  }
+
+  .sga-splash-ring {
+    animation: sga-splash-ring 2.2s var(--motion-ease-editorial) infinite;
+  }
+
+  .sga-splash-bar {
+    animation: sga-splash-bar 1.35s var(--motion-ease-editorial) infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .animate-expand-line {
+    .animate-expand-line,
+    .sga-route-enter,
+    .sga-panel-enter,
+    .sga-item-enter,
+    .sga-career-enter,
+    .sga-badge-pop,
+    .sga-splash-breathe,
+    .sga-splash-ring,
+    .sga-splash-bar {
       animation: none;
+    }
+
+    .sga-card-interactive {
+      transition: none;
+    }
+
+    .sga-card-interactive:hover {
+      transform: none;
     }
   }
 }

@@ -30,12 +30,12 @@ export function TituloCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-secondary">
               {isInscriptas ? 'Mis cursadas' : 'Inscripción a cursado'} · Ciclo{' '}
-              <span className="font-mono tabular-nums">{cicloLectivo}</span>
+              <span className="tabular-nums">{cicloLectivo}</span>
             </span>
             {isInscriptas ? (
               <Badge
                 variant={inscripciones > 0 ? 'success' : 'status'}
-                className="font-mono tabular-nums"
+                className="tabular-nums"
               >
                 {inscripciones} {inscripciones === 1 ? 'registrada' : 'registradas'}
               </Badge>
@@ -68,7 +68,7 @@ export function TituloCard({
             <BookOpen aria-hidden="true" className="size-4" />
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-lg font-medium tabular-nums text-primary">
+            <span className="text-lg font-semibold tabular-nums text-primary">
               {disponibles}
             </span>
             <span className="text-xs text-muted-foreground">
@@ -82,7 +82,7 @@ export function TituloCard({
             <BookOpenCheck aria-hidden="true" className="size-4" />
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-lg font-medium tabular-nums text-primary">
+            <span className="text-lg font-semibold tabular-nums text-primary">
               {inscripciones}
             </span>
             <span className="text-xs text-muted-foreground">

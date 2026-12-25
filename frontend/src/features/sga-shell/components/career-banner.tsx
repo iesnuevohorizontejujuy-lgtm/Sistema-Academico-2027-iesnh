@@ -77,7 +77,7 @@ export function CareerBanner({
 
       <div className="relative flex flex-col gap-3.5">
         <div className="flex items-center justify-end">
-          <span className="inline-flex items-center rounded-full bg-primary/70 px-3 py-0.5 font-mono text-[11px] font-medium tabular-nums text-on-primary-container">
+          <span className="inline-flex items-center rounded-full bg-primary/70 px-3 py-0.5 text-[11px] font-medium tabular-nums text-on-primary-container">
             Ciclo {academicYear}
             {hasMultiple ? ` · Carrera ${currentIndex + 1}/${list.length}` : ''}
           </span>
@@ -97,7 +97,10 @@ export function CareerBanner({
             <span className="w-2 shrink-0" aria-hidden="true" />
           )}
 
-          <p className="min-w-0 flex-1 text-center font-display text-sm uppercase leading-snug tracking-wide text-on-primary-container sm:text-base md:text-lg">
+          <p
+            key={String(active?.id ?? 'fallback')}
+            className="sga-career-enter min-w-0 flex-1 text-center font-display text-sm uppercase leading-snug tracking-wide text-on-primary-container sm:text-base md:text-lg"
+          >
             {active ? active.nombre : fallbackTitle}
           </p>
 
@@ -121,7 +124,7 @@ export function CareerBanner({
               <span className="truncate text-[11px] font-medium text-on-primary-container/90 sm:text-xs">
                 Materias del Plan de Estudios Aprobadas
               </span>
-              <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-on-primary-container sm:text-xs">
+              <span className="shrink-0 text-[11px] font-semibold tabular-nums text-on-primary-container sm:text-xs">
                 {safeAprobadas}/{totalMaterias}
               </span>
             </div>
@@ -134,7 +137,7 @@ export function CareerBanner({
               aria-label="Avance del plan de estudios"
             >
               <div
-                className="h-full rounded-full bg-secondary-container transition-[width] duration-200 motion-reduce:transition-none"
+                className="h-full rounded-full bg-secondary-container transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                 style={{ width: `${pct}%` }}
               />
             </div>

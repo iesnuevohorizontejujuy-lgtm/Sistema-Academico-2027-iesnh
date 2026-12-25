@@ -1,6 +1,16 @@
 import Link from 'next/link';
-import { Award, Download, FileBadge, FileCheck2 } from 'lucide-react';
+import { Award, CheckCircle2, Download, FileBadge, FileCheck2 } from 'lucide-react';
 import { apiJson, unwrapData } from '@/lib/api';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { CareerBanner } from '@/features/sga-shell/components/career-banner';
 import { normalizeStudentProfile } from '@/features/student-data/profile';
 import type { SituacionAcademicaResponse } from '../situacion-academica/types';
@@ -89,34 +99,84 @@ export default async function CertificadosPage({
       {certificadosEmitidos.length > 0 && (
         <section aria-label="Certificados emitidos" className="space-y-3">
           <h2 className="font-display text-base text-primary">Certificados listos para descargar</h2>
-          <div className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card shadow-2xs">
+
+          <div className="space-y-3 md:hidden">
             {certificadosEmitidos.map((cert) => (
-              <div
+              <article
                 key={cert.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+                className="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-5 shadow-2xs"
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary-container/20 text-secondary">
-                    <Award className="size-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {cert.tipo_tramite?.nombre || 'Certificado'}
-                    </p>
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {cert.codigo_seguimiento}
-                    </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary-container/20 text-secondary">
+                      <Award className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {cert.tipo_tramite?.nombre || 'Certificado'}
+                      </p>
+                      <p className="font-mono text-xs text-muted-foreground">
+                        {cert.codigo_seguimiento}
+                      </p>
+                    </div>
                   </div>
+                  <Badge variant="success" className="shrink-0">
+                    <CheckCircle2 className="size-3" aria-hidden="true" />
+                    {cert.estado_label}
+                  </Badge>
                 </div>
-                <a
-                  href={`/sga/tramites/${cert.public_token}/pdf`}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-strong bg-card px-4 text-xs font-semibold text-primary transition-colors motion-reduce:transition-none hover:bg-muted"
-                >
-                  <Download className="size-3.5 text-secondary" aria-hidden="true" />
-                  Descargar PDF
-                </a>
-              </div>
+                <Button asChild size="sm" variant="outline" className="w-full">
+                  <a href={`/sga/tramites/${cert.public_token}/pdf`}>
+                    <Download aria-hidden="true" />
+                    Descargar PDF
+                  </a>
+                </Button>
+              </article>
             ))}
+          </div>
+
+          <div className="hidden overflow-hidden rounded-[20px] border border-border bg-card shadow-2xs md:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="h-14 border-r border-border/60 font-bold text-foreground">
+                    Certificado
+                  </TableHead>
+                  <TableHead className="h-14">Código</TableHead>
+                  <TableHead className="h-14">Estado</TableHead>
+                  <TableHead className="h-14 text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {certificadosEmitidos.map((cert) => (
+                  <TableRow key={cert.id} className="h-14">
+                    <TableCell className="border-r border-border/60 font-semibold text-foreground">
+                      <span className="inline-flex items-center gap-2.5">
+                        <Award className="size-4 shrink-0 text-secondary" aria-hidden="true" />
+                        <span>{cert.tipo_tramite?.nombre || 'Certificado'}</span>
+                      </span>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {cert.codigo_seguimiento}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="success">
+                        <CheckCircle2 className="size-3" aria-hidden="true" />
+                        {cert.estado_label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button asChild size="sm" variant="outline" className="ml-auto">
+                        <a href={`/sga/tramites/${cert.public_token}/pdf`}>
+                          <Download aria-hidden="true" />
+                          Descargar PDF
+                        </a>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         </section>
       )}

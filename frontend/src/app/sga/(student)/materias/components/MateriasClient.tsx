@@ -197,7 +197,7 @@ export function MateriasClient({
                         {orden.periodo_inscripcion?.nombre || periodoTexto}
                       </p>
                       {Number(orden.monto) > 0 && (
-                        <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-primary">
+                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary">
                           ${Number(orden.monto).toLocaleString('es-AR')}
                         </span>
                       )}
@@ -245,7 +245,7 @@ export function MateriasClient({
           </span>
           <span>
             Disponibles:{' '}
-            <strong className="font-mono font-semibold tabular-nums text-foreground">
+            <strong className="font-semibold tabular-nums text-foreground">
               {materias.length}
             </strong>
           </span>
@@ -284,7 +284,7 @@ export function MateriasClient({
             <span>Habilitadas</span>
             <span
               className={cn(
-                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                 activeTab === 'habilitadas'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground',
@@ -309,7 +309,7 @@ export function MateriasClient({
             <span>Inhabilitadas</span>
             <span
               className={cn(
-                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                 activeTab === 'inhabilitadas'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground',
@@ -324,7 +324,7 @@ export function MateriasClient({
             className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent pb-2.5 text-sm font-semibold text-muted-foreground transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>Materias inscriptas</span>
-            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums text-muted-foreground">
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-semibold leading-none tabular-nums text-muted-foreground">
               {inscriptasCount}
             </span>
           </Link>
@@ -345,7 +345,7 @@ export function MateriasClient({
             </div>
           </section>
         ) : activeTab === 'habilitadas' ? (
-          <section aria-label="Materias disponibles">
+          <section key="habilitadas" aria-label="Materias disponibles" className="sga-panel-enter">
             {materias.length === 0 ? (
               <div className="rounded-[20px] border border-dashed border-border bg-card px-6 py-12 text-center">
                 <BookOpen className="mx-auto size-7 text-muted-foreground/50" aria-hidden="true" />
@@ -387,7 +387,7 @@ export function MateriasClient({
                     <article
                       key={materia.materia_id}
                       className={cn(
-                        'flex flex-col justify-between gap-3.5 rounded-[20px] border bg-card p-5 shadow-2xs transition-colors motion-reduce:transition-none',
+                        'sga-card-interactive flex flex-col justify-between gap-3.5 rounded-[20px] border bg-card p-5 shadow-2xs',
                         enCarrito
                           ? 'border-secondary'
                           : 'border-border hover:border-border-strong',
@@ -402,7 +402,7 @@ export function MateriasClient({
                             <h3 className="text-sm font-semibold leading-snug text-foreground">
                               {materia.nombre}
                             </h3>
-                            <p className="truncate font-mono text-xs text-muted-foreground">
+                            <p className="truncate text-xs text-muted-foreground">
                               {subtitle || 'Regular'}
                             </p>
                           </div>
@@ -470,7 +470,7 @@ export function MateriasClient({
             )}
           </section>
         ) : (
-          <section aria-label="Materias inhabilitadas">
+          <section key="inhabilitadas" aria-label="Materias inhabilitadas" className="sga-panel-enter">
             {bloqueadas.length === 0 ? (
               <div className="rounded-[20px] border border-dashed border-border bg-card px-6 py-12 text-center">
                 <p className="text-sm font-medium text-foreground">
@@ -503,7 +503,7 @@ export function MateriasClient({
                       type="button"
                       onClick={() => setBloqueadaModal(b)}
                       aria-label={`Ver motivo de inhabilitación de ${b.nombre}`}
-                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-warning-container font-mono text-sm font-bold text-on-warning-container transition-colors motion-reduce:transition-none hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-warning-container text-sm font-bold text-on-warning-container transition-colors motion-reduce:transition-none hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       !
                     </button>
@@ -537,8 +537,9 @@ export function MateriasClient({
             >
               <span>Mi carrito</span>
               <span
+                key={carritoIds.length}
                 className={cn(
-                  'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                  'sga-badge-pop inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                   rightTab === 'inscripcion'
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground',
@@ -563,7 +564,7 @@ export function MateriasClient({
               <span>Comprobantes</span>
               <span
                 className={cn(
-                  'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                  'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                   rightTab === 'comprobantes'
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground',
@@ -597,13 +598,13 @@ export function MateriasClient({
                     return (
                       <div
                         key={id}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-3"
+                        className="sga-item-enter flex items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-3"
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-foreground">
                             {mat.nombre}
                           </p>
-                          <p className="truncate font-mono text-xs text-muted-foreground">
+                          <p className="truncate text-xs text-muted-foreground">
                             {clase?.curso_nombre || 'Comisión seleccionada'}
                             {clase?.turno ? ` · ${formatTurno(clase.turno)}` : ''}
                           </p>
@@ -624,7 +625,7 @@ export function MateriasClient({
                 {periodo && periodo.modo_cobro !== 'gratuito' && Number(periodo.monto) > 0 && (
                   <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
                     <span className="text-muted-foreground">Arancel de referencia</span>
-                    <span className="font-mono font-semibold tabular-nums text-primary">
+                    <span className="font-semibold tabular-nums text-primary">
                       ${Number(periodo.monto).toLocaleString('es-AR')}
                     </span>
                   </div>
@@ -774,7 +775,7 @@ export function MateriasClient({
                             </span>
                           ) : null}
                           {typeof c.cupo_maximo === 'number' && c.cupo_maximo > 0 ? (
-                            <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                            <span className="inline-flex items-center gap-1 tabular-nums">
                               <Users className="size-3.5 text-secondary" aria-hidden="true" />
                               {c.inscriptos_count ?? 0}/{c.cupo_maximo} cupos
                             </span>

@@ -140,7 +140,7 @@ export function SituacionAcademicaTabs({
               <span>{tab.label}</span>
               <span
                 className={cn(
-                  'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                  'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                   isActive
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground',
@@ -176,7 +176,7 @@ export function SituacionAcademicaTabs({
 
       {/* Grilla de 2 columnas de tarjetas minimalistas de 4 datos */}
       {activeItems.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div key={activeTab} className="sga-panel-enter rounded-[20px] border border-dashed border-border bg-card px-6 py-12 text-center">
           <p className="text-sm font-medium text-foreground">
             No hay materias en esta categoría
           </p>
@@ -185,7 +185,7 @@ export function SituacionAcademicaTabs({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div key={activeTab} className="sga-panel-enter grid grid-cols-1 gap-3.5 md:grid-cols-2">
           {activeItems.map((item) => {
             const fechaLabel = formatDisplayDate(item.fechaNota);
             const eyebrow = item.modulo || (item.anio ? `${item.anio}° Año` : 'Plan vigente');
@@ -205,7 +205,7 @@ export function SituacionAcademicaTabs({
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedMateria(item)}
-                className="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-card p-5 text-left shadow-2xs transition-colors motion-reduce:transition-none hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="sga-card-interactive flex items-center justify-between gap-4 rounded-[20px] border border-border bg-card p-5 text-left shadow-2xs hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="min-w-0 space-y-1">
                   <span className="block truncate text-xs font-semibold text-secondary">
@@ -221,7 +221,7 @@ export function SituacionAcademicaTabs({
                   <span
                     aria-label={`Nota ${formatNota(item.notaFinal)}`}
                     className={cn(
-                      'flex size-11 shrink-0 items-center justify-center rounded-xl font-mono text-base font-semibold tabular-nums',
+                      'flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-semibold tabular-nums',
                       activeTab === 'aprobadas'
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-secondary text-secondary-foreground',
@@ -279,7 +279,7 @@ export function SituacionAcademicaTabs({
                   </p>
                 </div>
                 {selectedMateria.notaFinal !== null ? (
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary font-mono text-lg font-semibold tabular-nums text-primary-foreground">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-semibold tabular-nums text-primary-foreground">
                     {formatNota(selectedMateria.notaFinal)}
                   </span>
                 ) : (
@@ -290,13 +290,13 @@ export function SituacionAcademicaTabs({
               <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                 <div className="rounded-xl border border-border p-3">
                   <dt className="text-muted-foreground">Fecha de calificación</dt>
-                  <dd className="mt-0.5 font-mono font-semibold tabular-nums text-foreground">
+                  <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
                     {formatDisplayDate(selectedMateria.fechaNota) || 'Sin registro'}
                   </dd>
                 </div>
                 <div className="rounded-xl border border-border p-3">
                   <dt className="text-muted-foreground">Libro y folio</dt>
-                  <dd className="mt-0.5 font-mono font-semibold tabular-nums text-foreground">
+                  <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
                     {selectedMateria.libro || selectedMateria.folio
                       ? `Libro ${selectedMateria.libro ?? '—'} · Folio ${selectedMateria.folio ?? '—'}`
                       : 'Sin acta final'}

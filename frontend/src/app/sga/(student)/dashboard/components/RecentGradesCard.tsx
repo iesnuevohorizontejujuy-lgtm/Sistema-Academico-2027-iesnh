@@ -63,7 +63,7 @@ export function RecentGradesCard({
                 <span
                   aria-label={`Nota ${formattedNota}`}
                   className={cn(
-                    'flex size-11 shrink-0 items-center justify-center rounded-xl font-mono text-base font-semibold tabular-nums',
+                    'flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-semibold tabular-nums',
                     item.aprobada && item.esFinal && 'bg-secondary text-secondary-foreground',
                     item.aprobada &&
                       !item.esFinal &&
@@ -83,7 +83,7 @@ export function RecentGradesCard({
                   </p>
                 </div>
                 {fechaLabel ? (
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                     {fechaLabel}
                   </span>
                 ) : null}

@@ -122,7 +122,7 @@ export function CareerHeroCard({
                 ? `${aprobadas} / ${totalMaterias} materias aprobadas`
                 : `${aprobadas} materias aprobadas`}
             </span>
-            <span className="font-mono text-sm font-semibold tabular-nums text-secondary">
+            <span className="text-sm font-semibold tabular-nums text-secondary">
               {clampedPct}%
             </span>
           </div>
@@ -148,7 +148,7 @@ export function CareerHeroCard({
           <div className="flex w-full items-center justify-between gap-4 rounded-xl bg-muted px-5 py-3 md:w-auto">
             <div className="flex flex-col">
               <span className="text-xs text-muted-foreground">Promedio general</span>
-              <span className="font-mono text-[26px] font-medium leading-8 tabular-nums text-primary">
+              <span className="text-[26px] font-semibold leading-8 tabular-nums text-primary">
                 {promedioText}
               </span>
             </div>

@@ -5,6 +5,8 @@ import { apiJson } from '@/lib/api';
 import { getSession } from '@/lib/auth';
 import { normalizeStudentProfile } from '@/features/student-data/profile';
 
+export const dynamic = 'force-dynamic';
+
 interface SgaLayoutProps {
   children: ReactNode;
 }

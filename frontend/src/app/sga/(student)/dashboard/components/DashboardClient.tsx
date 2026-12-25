@@ -82,7 +82,7 @@ export function DashboardClient({
             <h2 className="text-sm font-semibold text-foreground">Legajo digital</h2>
             <span
               className={cn(
-                'rounded-full px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums',
+                'rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums',
                 legajoCompleto
                   ? 'bg-success-container text-on-success-container'
                   : hasObservedDoc

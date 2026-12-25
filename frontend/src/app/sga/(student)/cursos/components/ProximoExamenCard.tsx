@@ -49,7 +49,7 @@ export function ProximoExamenCard({ examenes = [] }: { examenes?: ExamenAgenda[]
                     </h2>
                     <p className="mt-0.5 text-sm text-muted-foreground">Fechas confirmadas para tu curso.</p>
                 </div>
-                <Badge variant="default" className="font-mono tabular-nums">{examenes.length}</Badge>
+                <Badge variant="default" className="tabular-nums">{examenes.length}</Badge>
             </div>
 
             <div className="p-4 sm:p-5">
@@ -68,7 +68,7 @@ export function ProximoExamenCard({ examenes = [] }: { examenes?: ExamenAgenda[]
                                         <span className="text-[10px] font-semibold uppercase text-muted-foreground">
                                             {new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' }).format(parseDate(examen.fecha))}
                                         </span>
-                                        <span className="font-mono text-base font-semibold tabular-nums text-primary">
+                                        <span className="text-base font-semibold tabular-nums text-primary">
                                             {parseDate(examen.fecha).getUTCDate()}
                                         </span>
                                     </time>

@@ -71,10 +71,10 @@ function CarreraSection({
 
 function MateriaCard({ curso }: { curso: CursoDocenteDashboard }) {
     return (
-        <div className="bg-card rounded-[20px] border border-border hover:border-secondary/50 transition-colors overflow-hidden flex flex-col">
+        <div className="sga-card-interactive bg-card rounded-[20px] border border-border hover:border-secondary/50 overflow-hidden flex flex-col">
             <div className="p-4 flex-1">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11px] font-mono text-muted-foreground">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                         {curso.division} · {curso.turno ?? ''}
                     </span>
                     {curso.planilla_cerrada ? (

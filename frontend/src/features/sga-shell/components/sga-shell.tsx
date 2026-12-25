@@ -482,7 +482,7 @@ export function SgaShell({
                       <Link href={`/sga/docente/materia/${subject.id}/notas`}>
                         <BookOpen aria-hidden="true" />
                         <span className="min-w-0 flex-1 truncate">{subject.nombre}</span>
-                        <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                        <span className="text-xs tabular-nums text-muted-foreground">
                           {subject.ciclo_lectivo || ''}
                         </span>
                       </Link>
@@ -629,7 +629,7 @@ export function SgaShell({
                         >
                           <span className="min-w-0 flex-1 truncate">{subject.nombre}</span>
                           {subject.ciclo_lectivo ? (
-                            <span className="font-mono text-[11px] tabular-nums opacity-70">{subject.ciclo_lectivo}</span>
+                            <span className="text-[11px] tabular-nums opacity-70">{subject.ciclo_lectivo}</span>
                           ) : null}
                         </Link>
                       );
@@ -942,7 +942,7 @@ export function SgaShell({
                     <span className="truncate text-sm font-semibold text-foreground lg:hidden">
                       {sectionLabel}
                     </span>
-                    <span className="hidden truncate font-mono text-xs tabular-nums text-muted-foreground lg:inline-block">
+                    <span className="hidden truncate text-xs font-medium tabular-nums text-muted-foreground lg:inline-block">
                       {dni
                         ? `Ciclo Lectivo ${academicYear} · DNI ${dni}`
                         : `Ciclo Lectivo ${academicYear}`}
@@ -1051,7 +1051,7 @@ export function SgaShell({
                               <p className="mt-1 break-words text-xs leading-5 text-muted-foreground">
                                 {notification.data.mensaje}
                               </p>
-                              <time className="mt-2 block font-mono text-[11px] text-muted-foreground" dateTime={notification.created_at}>
+                              <time className="mt-2 block text-[11px] tabular-nums text-muted-foreground" dateTime={notification.created_at}>
                                 {notificationDateFormatter.format(new Date(notification.created_at))}
                               </time>
                             </div>

@@ -293,7 +293,7 @@ export function TramitesClient({
                   <span>{tab.label}</span>
                   <span
                     className={cn(
-                      'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums',
+                      'inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                       active
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-muted text-muted-foreground',
@@ -306,7 +306,7 @@ export function TramitesClient({
             })}
           </div>
 
-          <section aria-label="Trámites disponibles">
+          <section key={filtroCatalogo} aria-label="Trámites disponibles" className="sga-panel-enter">
             {tiposFiltrados.length === 0 ? (
               <div className="rounded-[20px] border border-dashed border-border bg-card px-6 py-10 text-center">
                 <p className="text-sm text-muted-foreground">
@@ -328,7 +328,7 @@ export function TramitesClient({
                     <article
                       key={tipo.id}
                       className={cn(
-                        'flex flex-col justify-between gap-4 rounded-[20px] border bg-card p-5 shadow-2xs transition-colors motion-reduce:transition-none',
+                        'sga-card-interactive flex flex-col justify-between gap-4 rounded-[20px] border bg-card p-5 shadow-2xs',
                         inscripcionBeguActiva
                           ? 'border-success/50'
                           : estaTildado
@@ -338,7 +338,7 @@ export function TramitesClient({
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-secondary">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-secondary">
                             <TramiteIcon codigo={tipo.codigo} />
                             {tipo.codigo.replaceAll('_', ' ')}
                           </span>
@@ -350,7 +350,7 @@ export function TramitesClient({
                           ) : (
                             <Badge
                               variant={esPago ? 'warning' : 'success'}
-                              className="shrink-0 font-mono text-[11px]"
+                              className="shrink-0 text-[11px] tabular-nums"
                             >
                               {esPago
                                 ? `$${Number(tipo.monto).toLocaleString('es-AR')}`
@@ -490,7 +490,7 @@ export function TramitesClient({
           <div className="flex flex-col gap-4 rounded-[20px] border border-border bg-card p-5 shadow-2xs">
             <header className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="font-display text-base text-foreground">Mis solicitudes</h2>
-              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums text-primary-foreground">
+              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-none tabular-nums text-primary-foreground">
                 {tramites.length}
               </span>
             </header>

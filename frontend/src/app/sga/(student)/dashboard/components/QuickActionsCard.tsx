@@ -62,7 +62,7 @@ export function QuickActionsCard({ isGraduate = false }: { isGraduate?: boolean 
               key={action.title}
               href={action.href}
               className={cn(
-                'flex min-h-[108px] flex-col justify-between gap-4 rounded-[16px] p-4 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'sga-card-interactive flex min-h-[108px] flex-col justify-between gap-4 rounded-[16px] p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 action.tone === 'primary' &&
                   'bg-primary text-primary-foreground hover:bg-primary-container',
                 action.tone === 'secondary' &&

@@ -116,7 +116,7 @@ export default async function SituacionAcademica({ searchParams }: SituacionAcad
         <div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-5 lg:pt-4">
           <div className="inline-flex items-center gap-3 rounded-xl bg-muted px-4 py-2.5">
             <span className="text-xs text-muted-foreground">Promedio general</span>
-            <span className="font-mono text-lg font-semibold tabular-nums text-primary">
+            <span className="text-lg font-semibold tabular-nums text-primary">
               {promedio}
             </span>
           </div>
