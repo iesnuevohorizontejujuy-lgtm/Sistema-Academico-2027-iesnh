@@ -157,15 +157,19 @@ El formulario y listado de alumnos también recibieron ajustes de presentación,
 - Las secciones principales se ordenan como **Estudiantes**, **Académico** y **Mesas y Actas**, seguidas por los demás grupos.
 - La ruta raíz del backend muestra una página `welcome` institucional.
 
-### 3.5. Docker para pruebas locales
+### 3.5. Docker y procesos en segundo plano
 
 En `backend/` se incorporaron o ajustaron `Dockerfile`, `.dockerignore`, `compose.yaml` y el punto de entrada del contenedor.
+
+La imagen del backend utiliza **Supervisor** para iniciar y supervisar Nginx, PHP-FPM, el worker de cola y el scheduler. En una aplicación individual de Dockploy, los cuatro procesos se ejecutan por defecto dentro del mismo contenedor; Supervisor intenta reiniciarlos si se detienen. Si se ejecuta la imagen con un comando explícito, el punto de entrada ejecuta ese comando en lugar de iniciar Supervisor.
+
+Las variables `RUN_WORKER` y `RUN_SCHEDULER` aceptan `true` o `false` y controlan el inicio automático de esos procesos dentro del contenedor; sus valores por defecto en la imagen son `true`. Para realizar la carga inicial antes de iniciar el seguimiento, configurar temporalmente `RUN_SCHEDULER=false` y activarlo después de ejecutar las migraciones y revisar la importación. Los cambios de variables requieren recrear o redesplegar el servicio. En un contenedor en marcha, `supervisorctl status` permite consultar los procesos.
 
 El archivo Compose declara:
 
 | Servicio | Responsabilidad |
 |---|---|
-| `backend` | Laravel, PHP-FPM y Nginx. |
+| `backend` | Laravel, PHP-FPM y Nginx; Compose desactiva aquí el worker y scheduler integrados para no duplicar los servicios separados. |
 | `worker` | Procesamiento de trabajos de la cola Laravel. |
 | `scheduler` | Ejecuta el programador Laravel, que encola la sincronización diaria de ODIJ. |
 | `mysql` | MySQL 8.4 con volumen persistente y control de salud. |
@@ -187,6 +191,8 @@ docker compose ps
 ```
 
 Para ejecutar los comandos de simulación o importación dentro del contenedor, reemplazar `php artisan` por `docker compose exec backend php artisan`. En un despliegue existente, coordinar la actualización con los procesos activos y verificar que `scheduler` no inicialice la recuperación antes de definir la fecha. El funcionamiento depende de la configuración del entorno, la base de datos, la cola y el almacén de caché compartido cuando existan varias instancias. Agregar el servicio al archivo no significa que esté iniciado en un despliegue existente.
+
+En Dockploy con un único servicio Dockerfile, reconstruir y redesplegar la imagen para instalar Supervisor y aplicar el nuevo arranque. Comprobar las migraciones y variables de producción correspondientes; no agregar además servicios worker o scheduler separados sin desactivar los integrados, para evitar procesos duplicados. Si se redespliega mientras un job está ejecutándose, el worker dispone de 60 segundos para finalizar antes de que Supervisor lo detenga; los cambios ya guardados permanecen, pero una tarea interrumpida puede requerir revisión.
 
 ## 4. Funcionalidades del portal
 
@@ -228,7 +234,7 @@ Los siguientes nombres son referencias de configuración; los valores sensibles 
 | ODIJ | `ASOCODIJ_API_BASE_URL`, `ASOCODIJ_API_TOKEN`, tiempos de espera, reintentos, `ASOCODIJ_API_PAGE_DELAY_MS` y `ASOCODIJ_INSCRIPCIONES_DESDE` para inicializar la recuperación. |
 | Mercado Pago | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_PUBLIC_KEY`, `MERCADOPAGO_WEBHOOK_SECRET`, `MERCADOPAGO_WEBHOOK_URL` y entorno. |
 | Base de datos y cola | `DB_CONNECTION`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `QUEUE_CONNECTION` y `DB_QUEUE_RETRY_AFTER`. |
-| Docker | `BACKEND_PORT`, `MYSQL_ROOT_PASSWORD`, `RUN_MIGRATIONS` y variables de base de datos. |
+| Docker | `BACKEND_PORT`, `MYSQL_ROOT_PASSWORD`, `RUN_MIGRATIONS`, `RUN_WORKER`, `RUN_SCHEDULER` y variables de base de datos. |
 
 ## 7. Pendientes y puntos a verificar
 

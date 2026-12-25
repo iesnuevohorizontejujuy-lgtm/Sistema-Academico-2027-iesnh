@@ -60,6 +60,12 @@ FROM php-base AS runtime
 
 WORKDIR /var/www/html
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends supervisor \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV RUN_WORKER=true RUN_SCHEDULER=true
+
 COPY . .
 COPY --from=vendor /var/www/html/vendor ./vendor
 COPY --from=vendor /var/www/html/public ./public
@@ -68,6 +74,7 @@ COPY --from=assets /app/public/build ./public/build
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY docker/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
 
 RUN rm -f /etc/nginx/sites-enabled/default \
     && sed -i 's|listen = .*|listen = 127.0.0.1:9000|' /usr/local/etc/php-fpm.d/www.conf \

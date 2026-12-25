@@ -13,6 +13,8 @@ services:
       DB_DATABASE: ${DB_DATABASE:-sga}
       DB_USERNAME: ${DB_USERNAME:-sga}
       DB_PASSWORD: ${DB_PASSWORD:?Definí DB_PASSWORD en backend/.env}
+      RUN_WORKER: "false"
+      RUN_SCHEDULER: "false"
     ports:
       - "${BACKEND_PORT:-8000}:80"
     volumes:

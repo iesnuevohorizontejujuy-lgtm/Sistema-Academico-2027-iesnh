@@ -47,6 +47,5 @@ if [ "$#" -gt 0 ]; then
   exec "$@"
 fi
 
-php-fpm -D
 nginx -t
-exec nginx -g 'daemon off;'
+exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
