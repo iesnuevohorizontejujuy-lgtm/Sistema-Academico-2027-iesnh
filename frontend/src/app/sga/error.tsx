@@ -16,7 +16,7 @@ export default function SgaError({ error, retry }: SgaErrorProps) {
     }, [error]);
 
     return (
-        <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
+        <main id="contenido-principal" tabIndex={-1} className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
             <section className="w-full max-w-xl rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-10">
                 <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
                     <TriangleAlert className="size-6" aria-hidden="true" />

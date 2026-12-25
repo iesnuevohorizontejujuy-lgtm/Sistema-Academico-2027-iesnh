@@ -28,28 +28,28 @@ function plazoLabel(days: number): string {
 
 function plazoClass(days: number): string {
     if (days <= 2) {
-        return 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300';
+        return 'border-destructive/30 bg-error-container text-on-error-container';
     }
 
     if (days <= 7) {
-        return 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300';
+        return 'border-warning/30 bg-warning-container text-on-warning-container';
     }
 
-    return 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300';
+    return 'border-success/30 bg-success-container text-on-success-container';
 }
 
 export function ProximoExamenCard({ examenes = [] }: { examenes?: ExamenAgenda[] }) {
     return (
-        <section aria-labelledby="proximas-evaluaciones" className="overflow-hidden rounded-2xl border border-border bg-card">
+        <section aria-labelledby="proximas-evaluaciones" className="overflow-hidden rounded-[20px] border border-border bg-card shadow-2xs">
             <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
                 <div>
-                    <h2 id="proximas-evaluaciones" className="flex items-center gap-2 text-base font-semibold text-foreground">
-                        <BookOpenCheck className="size-4 text-primary" aria-hidden="true" />
+                    <h2 id="proximas-evaluaciones" className="flex items-center gap-2 font-display text-lg text-foreground">
+                        <BookOpenCheck className="size-4 text-secondary" aria-hidden="true" />
                         Próximas evaluaciones
                     </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Fechas confirmadas para tu curso.</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">Fechas confirmadas para tu curso.</p>
                 </div>
-                <Badge variant="secondary" className="tabular-nums">{examenes.length}</Badge>
+                <Badge variant="default" className="font-mono tabular-nums">{examenes.length}</Badge>
             </div>
 
             <div className="p-4 sm:p-5">
@@ -68,7 +68,7 @@ export function ProximoExamenCard({ examenes = [] }: { examenes?: ExamenAgenda[]
                                         <span className="text-[10px] font-semibold uppercase text-muted-foreground">
                                             {new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' }).format(parseDate(examen.fecha))}
                                         </span>
-                                        <span className="text-base font-bold tabular-nums text-foreground">
+                                        <span className="font-mono text-base font-semibold tabular-nums text-primary">
                                             {parseDate(examen.fecha).getUTCDate()}
                                         </span>
                                     </time>

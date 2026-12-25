@@ -108,14 +108,39 @@ class InscripcionMesaService
             ->pluck('mesa_examen_id')
             ->flip();
 
-        $mesasEnFichasActivasIds = FichaPermisoExamenItem::query()
+        $inscripcionesConvocatoriaMateriasIds = InscripcionMesa::query()
+            ->whereBelongsTo($alumno)
+            ->whereIn('estado', ['inscripto', 'aprobado'])
+            ->whereHas('mesaExamen', fn ($query) => $query->where('convocatoria_id', $convocatoria->id))
+            ->with('mesaExamen:id,materia_id')
+            ->get()
+            ->pluck('mesaExamen.materia_id')
+            ->filter();
+
+        $fichasActivasItems = FichaPermisoExamenItem::query()
             ->whereHas('ficha', function ($query) use ($alumno, $convocatoria): void {
                 $query->whereBelongsTo($alumno)
                     ->where('convocatoria_id', $convocatoria->id)
                     ->whereIn('status', ['payment_pending', 'pending', 'in_process', 'approved']);
             })
-            ->pluck('mesa_examen_id')
-            ->flip();
+            ->get(['mesa_examen_id', 'materia_id']);
+
+        $mesasEnFichasActivasIds = $fichasActivasItems->pluck('mesa_examen_id')->flip();
+        $materiasActivasEnConvocatoriaIds = $inscripcionesConvocatoriaMateriasIds
+            ->merge($fichasActivasItems->pluck('materia_id'))
+            ->unique()
+            ->values();
+        $materiasActivasEnConvocatoriaLookup = $materiasActivasEnConvocatoriaIds->flip();
+        $mesasActivasEnConvocatoriaCount = $fichasActivasItems->pluck('mesa_examen_id')
+            ->merge(
+                InscripcionMesa::query()
+                    ->whereBelongsTo($alumno)
+                    ->whereIn('estado', ['inscripto', 'aprobado'])
+                    ->whereHas('mesaExamen', fn ($query) => $query->where('convocatoria_id', $convocatoria->id))
+                    ->pluck('mesa_examen_id'),
+            )
+            ->unique()
+            ->count();
 
         $llamadosHabilitados = $convocatoria->cantidad_llamados <= 1
             ? [LlamadoExamen::PrimerLlamado->value]
@@ -142,6 +167,10 @@ class InscripcionMesaService
 
         foreach ($materiasPlan as $materia) {
             if ($aprobadasLookup->has($materia->id)) {
+                continue;
+            }
+
+            if (! $convocatoria->permite_multiples_llamados_misma_materia && $materiasActivasEnConvocatoriaLookup->has($materia->id)) {
                 continue;
             }
 
@@ -232,7 +261,7 @@ class InscripcionMesaService
         return [
             'habilitado' => true,
             'motivo_bloqueo' => null,
-            'convocatoria' => $this->formatearConvocatoria($convocatoria),
+            'convocatoria' => $this->formatearConvocatoria($convocatoria, $mesasActivasEnConvocatoriaCount),
             'carrera' => [
                 'id' => $alumnoCarrera->carrera->id,
                 'nombre' => $alumnoCarrera->carrera->nombre,
@@ -258,7 +287,7 @@ class InscripcionMesaService
     /**
      * @return array<string, mixed>
      */
-    private function formatearConvocatoria(ConvocatoriaExamen $convocatoria): array
+    private function formatearConvocatoria(ConvocatoriaExamen $convocatoria, int $inscriptasEnConvocatoria = 0): array
     {
         return [
             'id' => $convocatoria->id,
@@ -271,6 +300,7 @@ class InscripcionMesaService
             'permite_multiples_llamados_misma_materia' => (bool) $convocatoria->permite_multiples_llamados_misma_materia,
             'permite_libre_sin_cursada' => (bool) $convocatoria->permite_libre_sin_cursada,
             'max_materias_por_ficha' => $convocatoria->max_materias_por_ficha,
+            'inscriptas_en_convocatoria' => $inscriptasEnConvocatoria,
             'mensaje' => $convocatoria->mensaje,
         ];
     }

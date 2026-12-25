@@ -2,65 +2,314 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Comprobante de Inscripción a Materias</title>
+    <title>Ficha de Inscripción a Materias</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1f2937; }
-        .header { border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 16px; }
-        .title { font-size: 16px; font-weight: bold; }
-        .meta { margin-bottom: 14px; line-height: 1.5; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
-        th { background-color: #f3f4f6; }
-        .footer { margin-top: 20px; font-size: 10px; color: #4b5563; }
+        @page {
+            size: A4 landscape;
+            margin: 8mm 8mm 8mm 8mm;
+        }
+
+        body {
+            font-family: DejaVu Sans, Helvetica, Arial, sans-serif;
+            font-size: 8px;
+            color: #111827;
+            margin: 0;
+            padding: 0;
+        }
+
+        .page {
+            page-break-after: always;
+        }
+
+        .page:last-child {
+            page-break-after: auto;
+        }
+
+        .sheet {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .talon-left {
+            width: 50%;
+            vertical-align: top;
+            padding-right: 6mm;
+            border-right: 1px dashed #9ca3af;
+        }
+
+        .talon-right {
+            width: 50%;
+            vertical-align: top;
+            padding-left: 6mm;
+        }
+
+        .banner {
+            width: 100%;
+            margin-bottom: 3px;
+        }
+
+        .banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .banner-fallback {
+            width: 100%;
+            background-color: #e3f0f8;
+            padding: 8px 10px;
+            text-align: right;
+            font-size: 9px;
+            font-weight: bold;
+            color: #0b4a6f;
+            letter-spacing: 0.4px;
+            box-sizing: border-box;
+        }
+
+        .title {
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #111827;
+            padding: 4px 0 4px 0;
+            border-bottom: 1.2px solid #1f2937;
+            margin-bottom: 7px;
+        }
+
+        .student-box {
+            background-color: #f6f6f6;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 5px 8px;
+            margin-bottom: 8px;
+        }
+
+        .student-row {
+            font-size: 7.5px;
+            line-height: 1.45;
+            padding: 2px 0;
+            border-bottom: 1px dotted #d1d5db;
+        }
+
+        .student-row-last {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .student-label {
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #374151;
+            font-size: 7px;
+        }
+
+        .student-spacer {
+            display: inline-block;
+            width: 14px;
+        }
+
+        table.items {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        table.items th,
+        table.items td {
+            border: 1px solid #4b5563;
+            padding: 3px 4px;
+            font-size: 7.5px;
+            vertical-align: middle;
+            word-wrap: break-word;
+        }
+
+        table.items th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-align: center;
+            color: #1f2937;
+            font-size: 7px;
+            line-height: 1.2;
+        }
+
+        table.items tbody tr {
+            height: 19px;
+        }
+
+        .col-center {
+            text-align: center;
+        }
+
+        .col-left {
+            text-align: left;
+        }
+
+        .important-box {
+            border: 1px solid #374151;
+            padding: 5px 7px;
+            margin-top: 8px;
+            font-size: 7.2px;
+            line-height: 1.35;
+            color: #1f2937;
+        }
+
+        table.footer {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .footer-left {
+            width: 54%;
+            vertical-align: bottom;
+            font-size: 7.5px;
+            color: #111827;
+        }
+
+        .footer-right {
+            width: 46%;
+            vertical-align: bottom;
+            padding-left: 12px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #222222;
+            padding-top: 3px;
+            text-align: center;
+            font-size: 6.8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #374151;
+        }
+
+        .page-indicator {
+            margin-left: 6px;
+            color: #6b7280;
+            font-size: 6.8px;
+        }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="title">IES Nuevo Horizonte — Comprobante de Inscripción a Materias</div>
-        <div>Ciclo Lectivo {{ $orden->ciclo_lectivo }} · Orden {{ $orden->public_token }}</div>
-    </div>
+    @php
+        $bannerPath = public_path('EncPermisoExamen.png');
+        $tieneBanner = file_exists($bannerPath);
+        $paginasColeccion = isset($paginas) ? collect($paginas)->values() : $orden->items->values()->chunk(8)->values();
+        if ($paginasColeccion->isEmpty()) {
+            $paginasColeccion = collect([collect()]);
+        }
+        $totalPaginas = $paginasColeccion->count();
+        $dniRaw = (string) ($orden->alumno?->dni ?? '');
+        $dniDigitos = preg_replace('/\D/', '', $dniRaw) ?: '';
+        $dniFormateado = $dniDigitos !== '' ? number_format((int) $dniDigitos, 0, '', '.') : $dniRaw;
+        $telefono = $orden->alumno?->telefono ?? '';
+        $turnosMap = [
+            'manana' => 'Mañana',
+            'mañana' => 'Mañana',
+            'tarde' => 'Tarde',
+            'noche' => 'Noche',
+            'vespertino' => 'Vespertino',
+        ];
+    @endphp
 
-    <div class="meta">
-        <div><strong>Alumno:</strong> {{ $orden->alumno->apellido }}, {{ $orden->alumno->nombre }} (DNI {{ $orden->alumno->dni }})</div>
-        <div><strong>Carrera:</strong> {{ $orden->carrera->nombre }}</div>
-        <div><strong>Plan de Estudios:</strong> {{ $orden->planEstudio->nombre }}</div>
-        <div><strong>Período:</strong> {{ $orden->periodoInscripcion->nombre }}</div>
-        <div>
-            <strong>Estado de Pago:</strong> {{ strtoupper($orden->status) }}
-            @if($orden->exenta_pago)
-                (Exenta: {{ $orden->origen_exencion }})
-            @else
-                · Monto: ${{ number_format((float) $orden->monto, 2, ',', '.') }} {{ $orden->currency_id }}
-            @endif
-        </div>
-        @if($orden->paid_at)
-            <div><strong>Fecha de acreditación:</strong> {{ $orden->paid_at->format('d/m/Y H:i') }}</div>
-        @endif
-    </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Materia</th>
-                <th>Año</th>
-                <th>Comisión / Turno</th>
-                <th>Tipo</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($orden->items as $item)
+    @foreach ($paginasColeccion as $indice => $chunk)
+        @php
+            $filas = collect($chunk)->values();
+            $offset = $indice * 8;
+        @endphp
+        <div class="page">
+            <table class="sheet">
                 <tr>
-                    <td>{{ $item->materia->nombre }}</td>
-                    <td>{{ $item->materia->anio }}°</td>
-                    <td>{{ $item->clase->curso->nombre }} ({{ $item->clase->curso->turno?->value ?? $item->clase->curso->turno }})</td>
-                    <td>{{ $item->tipo_inscripcion }}</td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
+                    @foreach (['left', 'right'] as $lado)
+                        <td class="talon-{{ $lado }}">
+                            <div class="banner">
+                                @if ($tieneBanner)
+                                    <img src="{{ $bannerPath }}" alt="Encabezado IES Nuevo Horizonte">
+                                @else
+                                    <div class="banner-fallback">IES NUEVO HORIZONTE</div>
+                                @endif
+                            </div>
 
-    <div class="footer">
-        Documento emitido por SGA IES Nuevo Horizonte. Conservá este comprobante para tu respaldo académico.
-    </div>
+                            <div class="title">FICHA DE INSCRIPCIÓN A MATERIAS {{ $orden->ciclo_lectivo }}</div>
+
+                            <div class="student-box">
+                                <div class="student-row">
+                                    <span class="student-label">TECNICATURA / CARRERA:</span> {{ $orden->carrera?->nombre ?? '' }}
+                                </div>
+                                <div class="student-row">
+                                    <span class="student-label">APELLIDO Y NOMBRES:</span> {{ $orden->alumno?->apellido }}, {{ $orden->alumno?->nombre }}
+                                </div>
+                                <div class="student-row student-row-last">
+                                    <span class="student-label">D.N.I. N°:</span> {{ $dniFormateado }}<span class="student-spacer"></span><span class="student-label">TELÉFONO:</span> {{ $telefono }}
+                                </div>
+                            </div>
+
+                            <table class="items">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" style="width: 6%;">N°</th>
+                                        <th rowspan="2" style="width: 36%;">ESPACIO CURRICULAR</th>
+                                        <th rowspan="2" style="width: 9%;">AÑO</th>
+                                        <th colspan="2" style="width: 27%;">MODALIDAD</th>
+                                        <th colspan="2" style="width: 22%;">COMISIÓN / TURNO</th>
+                                    </tr>
+                                    <tr>
+                                        <th style="width: 12.5%;">CURSADA</th>
+                                        <th style="width: 14.5%;">RECURSADA</th>
+                                        <th style="width: 11.5%;">COMISIÓN</th>
+                                        <th style="width: 10.5%;">TURNO</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for ($i = 0; $i < 8; $i++)
+                                        @php
+                                            $item = $filas->get($i);
+                                            $esRecursada = $item !== null
+                                                && ((bool) $item->es_recursada || strtolower((string) $item->tipo_inscripcion) === 'recursada');
+                                            $turnoRaw = $item !== null
+                                                ? (string) ($item->clase?->curso?->turno?->value ?? $item->clase?->curso?->turno ?? '')
+                                                : '';
+                                            $turnoKey = strtolower(trim($turnoRaw));
+                                            $turnoLabel = $turnoRaw === '' ? '' : ($turnosMap[$turnoKey] ?? ucfirst($turnoRaw));
+                                        @endphp
+                                        <tr>
+                                            <td class="col-center">{{ $offset + $i + 1 }}</td>
+                                            <td class="col-left">{{ $item !== null ? ($item->materia?->nombre ?? '') : '' }}</td>
+                                            <td class="col-center">{{ $item !== null && $item->materia?->anio ? $item->materia->anio . '°' : '' }}</td>
+                                            <td class="col-center">{{ $item !== null && ! $esRecursada ? 'X' : '' }}</td>
+                                            <td class="col-center">{{ $item !== null && $esRecursada ? 'X' : '' }}</td>
+                                            <td class="col-center">{{ $item !== null ? ($item->clase?->curso?->nombre ?? '') : '' }}</td>
+                                            <td class="col-center">{{ $turnoLabel }}</td>
+                                        </tr>
+                                    @endfor
+                                </tbody>
+                            </table>
+
+                            <div class="important-box">
+                                <strong>IMPORTANTE:</strong> La inscripción debe ajustarse estrictamente al <strong>RÉGIMEN DE CORRELATIVIDADES</strong> y a las fechas publicadas por la institución. Caso contrario, la inscripción no tendrá validez en los espacios que no cumplan los requisitos.
+                            </div>
+
+                            <table class="footer">
+                                <tr>
+                                    <td class="footer-left">
+                                        <strong>Fecha de presentación:</strong> ........ / ........ / {{ $orden->ciclo_lectivo }}
+                                        @if ($totalPaginas > 1)
+                                            <span class="page-indicator">Pág. {{ $indice + 1 }}/{{ $totalPaginas }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="footer-right">
+                                        <div class="signature-line">FIRMA / SELLO DE RECEPCIÓN</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    @endforeach
+                </tr>
+            </table>
+        </div>
+    @endforeach
 </body>
 </html>

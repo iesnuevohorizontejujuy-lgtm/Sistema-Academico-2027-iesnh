@@ -67,7 +67,12 @@ class InscripcionMesaController extends Controller
 
         $fichas = FichaPermisoExamen::query()
             ->whereBelongsTo($alumno)
-            ->with(['carrera:id,nombre', 'convocatoria:id,nombre', 'items.materia:id,nombre'])
+            ->with([
+                'carrera:id,nombre',
+                'convocatoria:id,nombre',
+                'items.materia:id,nombre',
+                'items.mesaExamen:id,fecha,hora,llamado,aula',
+            ])
             ->orderByDesc('id')
             ->get();
 

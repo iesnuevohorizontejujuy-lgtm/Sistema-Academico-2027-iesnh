@@ -226,9 +226,11 @@ class E2ePortalSimulationSeeder extends Seeder
             'nombre' => "Turno Examen {$cicloActual}",
             'fecha_inicio' => now()->subDays(2),
             'fecha_fin' => now()->addDays(20),
-            'modo_cobro' => 'por_mesa',
-            'monto' => 2500,
+            'modo_cobro' => 'fijo_ficha',
+            'monto' => 5000,
             'cantidad_llamados' => 2,
+            'max_materias_por_ficha' => 8,
+            'permite_multiples_llamados_misma_materia' => false,
             'permite_libre_sin_cursada' => false,
             'habilitado' => true,
         ]);

@@ -139,8 +139,8 @@ function MesaCard({ mesa }: { mesa: MesaDocente }) {
                             )}
                         </div>
                         <Badge
-                            variant={cerrada ? 'secondary' : 'soft'}
-                            className={cerrada ? 'shrink-0' : 'shrink-0 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'}
+                            variant={cerrada ? 'secondary' : 'success'}
+                            className="shrink-0"
                         >
                             {cerrada ? 'Cerrada' : 'Abierta'}
                         </Badge>

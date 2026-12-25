@@ -36,8 +36,11 @@ export function normalizeMesa(value: unknown): MesaExamen | null {
         ? value.tribunal.filter((t): t is string => typeof t === 'string')
         : [];
 
+    const materiaId = Number(value.materia_id);
+
     return {
         id,
+        materia_id: Number.isInteger(materiaId) && materiaId > 0 ? materiaId : undefined,
         materia: normalizeMateria(value.materia),
         materia_nombre: optionalString(value.materia_nombre),
         fecha: optionalString(value.fecha),
@@ -61,6 +64,7 @@ export function normalizeMesas(value: unknown): MesaExamen[] {
 
         for (const mat of value.materias) {
             if (!isRecord(mat) || !Array.isArray(mat.mesas)) continue;
+            const materiaId = Number(mat.materia_id);
             const materiaNombre = optionalString(mat.nombre);
             const condicion = optionalString(mat.condicion);
 
@@ -68,6 +72,7 @@ export function normalizeMesas(value: unknown): MesaExamen[] {
                 if (!isRecord(mesaRaw)) continue;
                 const normalized = normalizeMesa({
                     ...mesaRaw,
+                    materia_id: Number.isInteger(materiaId) && materiaId > 0 ? materiaId : undefined,
                     materia_nombre: materiaNombre,
                     condicion_alumno: condicion,
                 });
@@ -89,6 +94,18 @@ function normalizeNota(value: unknown): InscripcionMesa['nota'] {
         : undefined;
 }
 
+function extractConvocatoriaNombre(rawMesa: unknown, ficha?: Record<string, unknown>): string | undefined {
+    if (isRecord(rawMesa) && isRecord(rawMesa.convocatoria)) {
+        const fromMesa = optionalString(rawMesa.convocatoria.nombre)?.trim();
+        if (fromMesa) return fromMesa;
+    }
+    if (ficha && isRecord(ficha.convocatoria)) {
+        const fromFicha = optionalString(ficha.convocatoria.nombre)?.trim();
+        if (fromFicha) return fromFicha;
+    }
+    return undefined;
+}
+
 function normalizeInscripcion(value: unknown, fichasById?: Map<number, Record<string, unknown>>): InscripcionMesa | null {
     if (!isRecord(value)) return null;
 
@@ -101,6 +118,8 @@ function normalizeInscripcion(value: unknown, fichasById?: Map<number, Record<st
     const paymentStatus = optionalString(value.payment_status) ?? optionalString(ficha?.status);
     const permitToken = optionalString(value.permit_token) ?? optionalString(ficha?.public_token);
     const checkoutUrl = optionalString(value.checkout_url) ?? optionalString(ficha?.checkout_url);
+    const convocatoriaNombre =
+        optionalString(value.convocatoria_nombre) ?? extractConvocatoriaNombre(rawMesa, ficha);
     const canDownload =
         value.can_download === true ||
         (Boolean(permitToken) && (paymentStatus === undefined || paymentStatus === 'approved'));
@@ -110,7 +129,9 @@ function normalizeInscripcion(value: unknown, fichasById?: Map<number, Record<st
         estado: optionalString(value.estado),
         nota: normalizeNota(value.nota),
         condicion_examen: optionalString(value.condicion_inscripcion ?? value.condicion_examen),
+        convocatoria_nombre: convocatoriaNombre,
         materia_nombre: optionalString(value.materia_nombre),
+        monto: ficha && Number.isFinite(Number(ficha.monto)) ? Number(ficha.monto) : undefined,
         fecha: optionalString(value.fecha),
         llamado: optionalString(value.llamado),
         mesa_examen: normalizeMesa(rawMesa) ?? undefined,
@@ -145,21 +166,68 @@ export function normalizeInscripcionesMesa(value: unknown): InscripcionMesa[] {
             .map((item) => normalizeInscripcion(item, fichasById))
             .filter((inscripcion): inscripcion is InscripcionMesa => inscripcion !== null);
 
-        // También mostrar fichas pendientes/rechazadas cuyas inscripciones aún no se materializaron
+        // Mostrar fichas pendientes/rechazadas cuyas inscripciones aún no se materializaron
         for (const f of rawFichas) {
             if (!isRecord(f)) continue;
             const status = optionalString(f.status);
             if (!status || status === 'approved') continue;
 
             const items = Array.isArray(f.items) ? f.items : [];
-            const materiasLabel = items
-                .flatMap((it) => (isRecord(it) && isRecord(it.materia) && optionalString(it.materia.nombre)) ? [optionalString(it.materia.nombre)!] : [])
-                .join(', ');
+            const materiasDetalle = items.flatMap((it) => {
+                if (!isRecord(it)) return [];
+                const nombre =
+                    (isRecord(it.materia) ? optionalString(it.materia.nombre) : undefined) ??
+                    optionalString(it.materia_nombre);
+                if (!nombre) return [];
+                const mesaObj = isRecord(it.mesa_examen)
+                    ? it.mesa_examen
+                    : isRecord(it.mesaExamen)
+                      ? it.mesaExamen
+                      : undefined;
+                return [
+                    {
+                        nombre,
+                        fecha:
+                            optionalString(it.fecha_examen) ??
+                            (mesaObj ? optionalString(mesaObj.fecha) : undefined),
+                        llamado:
+                            optionalString(it.llamado) ??
+                            (mesaObj ? optionalString(mesaObj.llamado) : undefined),
+                        condicion: optionalString(it.condicion),
+                    },
+                ];
+            });
 
-            result.push({
+            const mesaExamenIds = items
+                .map((it) => (isRecord(it) ? Number(it.mesa_examen_id) : 0))
+                .filter((id) => Number.isInteger(id) && id > 0);
+
+            const materiasLabel = materiasDetalle.map((m) => m.nombre).join(', ');
+            const fechasUnicas = Array.from(
+                new Set(materiasDetalle.map((m) => m.fecha).filter((x): x is string => Boolean(x))),
+            );
+            const llamadosUnicos = Array.from(
+                new Set(materiasDetalle.map((m) => m.llamado).filter((x): x is string => Boolean(x))),
+            );
+            const convocatoriaNombre = isRecord(f.convocatoria)
+                ? optionalString(f.convocatoria.nombre)
+                : undefined;
+
+            result.unshift({
                 id: `ficha-${String(f.id)}`,
                 estado: 'pago_pendiente',
+                convocatoria_nombre: convocatoriaNombre || 'Convocatoria de examen',
                 materia_nombre: materiasLabel || 'Permiso de examen',
+                materias_detalle: materiasDetalle,
+                mesa_examen_ids: mesaExamenIds,
+                monto: Number.isFinite(Number(f.monto)) ? Number(f.monto) : undefined,
+                fecha: fechasUnicas[0],
+                llamado:
+                    llamadosUnicos.length === 1
+                        ? llamadosUnicos[0]
+                        : llamadosUnicos.length > 1
+                          ? llamadosUnicos.join(' / ')
+                          : optionalString(f.llamado),
                 payment_status: status,
                 checkout_url: optionalString(f.checkout_url),
                 permit_token: optionalString(f.public_token),

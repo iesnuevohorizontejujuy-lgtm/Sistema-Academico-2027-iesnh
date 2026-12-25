@@ -4,113 +4,136 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.205 0.025 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.1884 0.0128 248.5103);
-  --popover: oklch(1.0000 0 0);
-  --popover-foreground: oklch(0.1884 0.0128 248.5103);
-  --primary: oklch(0.47 0.14 255);
-  --primary-foreground: oklch(1.0000 0 0);
-  --secondary: oklch(0.4461 0.0826 249.6543);
-  --secondary-foreground: oklch(1.0000 0 0);
-  --muted: oklch(0.96 0.006 247);
-  --muted-foreground: oklch(0.51 0.025 255);
-  --accent: oklch(0.9392 0.0166 250.8453);
-  --accent-foreground: oklch(0.4071 0.0665 240.3267);
-  --destructive: oklch(0.6188 0.2376 25.7658);
-  --destructive-foreground: oklch(1.0000 0 0);
-  --border: oklch(0.905 0.008 250);
-  --input: oklch(0.89 0.01 250);
-  --ring: oklch(0.6818 0.1584 243.3540);
-  --sidebar: oklch(0.978 0.008 250);
-  --sidebar-foreground: oklch(0.205 0.025 255);
-  --sidebar-border: oklch(0.915 0.012 250);
-  --sidebar-active: oklch(0.925 0.036 252);
-  --sidebar-active-foreground: oklch(0.32 0.115 255);
-  --surface-subtle: oklch(0.985 0.006 250);
-  --chart-1: oklch(0.6723 0.1606 244.9955);
-  --chart-2: oklch(0.6907 0.1554 160.3454);
-  --chart-3: oklch(0.8214 0.1600 82.5337);
-  --chart-4: oklch(0.7064 0.1822 151.7125);
-  --chart-5: oklch(0.5919 0.2186 10.5826);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-heading: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --background: #F9F9FD;
+  --foreground: #1A1C1F;
+  --card: #FFFFFF;
+  --card-foreground: #1A1C1F;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1C1F;
+  --primary: #002C4B;
+  --primary-foreground: #FFFFFF;
+  --primary-container: #0B436B;
+  --on-primary-container: #E8F1FF;
+  --secondary: #006492;
+  --secondary-foreground: #FFFFFF;
+  --secondary-container: #33B5FE;
+  --on-secondary-container: #002235;
+  --muted: #F3F3F7;
+  --muted-foreground: #42474E;
+  --accent: #EDEDF1;
+  --accent-foreground: #002C4B;
+  --destructive: #BA1A1A;
+  --destructive-foreground: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #93000A;
+  --success: #146C2E;
+  --success-foreground: #FFFFFF;
+  --success-container: #D3F4D8;
+  --on-success-container: #0A3D18;
+  --warning: #8C5000;
+  --warning-foreground: #FFFFFF;
+  --warning-container: #FFE8C8;
+  --on-warning-container: #4B2800;
+  --border: #D9DDE4;
+  --border-strong: #8A9099;
+  --input: #767C86;
+  --ring: #006492;
+  --surface-subtle: #F3F3F7;
+  --surface-variant: #DEE3EB;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #1A1C1F;
+  --sidebar-border: #E8E8EC;
+  --sidebar-active: #F3F3F7;
+  --sidebar-active-foreground: #006492;
+  --chart-1: #006492;
+  --chart-2: #146C2E;
+  --chart-3: #8C5000;
+  --chart-4: #33B5FE;
+  --chart-5: #BA1A1A;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-alata), "Alata", var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: var(--font-red-hat-mono), "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 2px;
   --shadow-blur: 0px;
   --shadow-spread: 0px;
-  --shadow-opacity: 0.08;
-  --shadow-color: rgba(29, 161, 242, 0.15);
-  --shadow-2xs: 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
-  --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow: 0 1px 3px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow-md: 0 4px 10px rgb(15 23 42 / 0.08);
-  --shadow-lg: 0 10px 25px rgb(15 23 42 / 0.10);
-  --shadow-xl: 0 18px 40px rgb(15 23 42 / 0.12);
-  --shadow-2xl: 0 24px 60px rgb(15 23 42 / 0.16);
+  --shadow-opacity: 0.06;
+  --shadow-color: rgba(0, 44, 75, 0.08);
+  --shadow-2xs: 0 1px 2px rgb(0 44 75 / 0.04);
+  --shadow-xs: 0 1px 3px rgb(0 44 75 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(0 44 75 / 0.06), 0 1px 2px rgb(0 44 75 / 0.04);
+  --shadow: 0 1px 3px rgb(0 44 75 / 0.06), 0 1px 2px rgb(0 44 75 / 0.04);
+  --shadow-md: 0 4px 12px rgb(0 44 75 / 0.08);
+  --shadow-lg: 0 10px 25px rgb(0 44 75 / 0.10);
+  --shadow-xl: 0 18px 40px rgb(0 44 75 / 0.12);
+  --shadow-2xl: 0 24px 60px rgb(0 44 75 / 0.16);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
 
 .dark {
-  --background: oklch(0.16 0.02 250);
-  --foreground: oklch(0.96 0.01 250);
+  --background: #111416;
+  --foreground: #E2E2E6;
+  --card: #1A1C1F;
+  --card-foreground: #E2E2E6;
+  --popover: #1E2023;
+  --popover-foreground: #E2E2E6;
+  --primary: #9ECBFA;
+  --primary-foreground: #003355;
+  --primary-container: #0B436B;
+  --on-primary-container: #E8F1FF;
+  --secondary: #8CCEFF;
+  --secondary-foreground: #00344E;
+  --secondary-container: #00A2E9;
+  --on-secondary-container: #001E2F;
+  --muted: #1E2023;
+  --muted-foreground: #C2C7CF;
+  --accent: #282A2D;
+  --accent-foreground: #E2E2E6;
+  --destructive: #FFB4AB;
+  --destructive-foreground: #690005;
+  --error-container: #93000A;
+  --on-error-container: #FFDAD6;
+  --success: #7CE396;
+  --success-foreground: #0A3D18;
+  --success-container: #0E3F1C;
+  --on-success-container: #D3F4D8;
+  --warning: #FDB879;
+  --warning-foreground: #4B2800;
+  --warning-container: #4B2800;
+  --on-warning-container: #FFE8C8;
+  --border: #2E3238;
+  --border-strong: #646B75;
+  --input: #767D88;
+  --ring: #8CCEFF;
+  --surface-subtle: #1E2023;
+  --surface-variant: #282A2D;
+  --sidebar: #0C0E11;
+  --sidebar-foreground: #E2E2E6;
+  --sidebar-border: #282A2D;
+  --sidebar-active: #1E2023;
+  --sidebar-active-foreground: #8CCEFF;
+  --chart-1: #9ECBFA;
+  --chart-2: #7CE396;
+  --chart-3: #FDB879;
+  --chart-4: #8CCEFF;
+  --chart-5: #FFB4AB;
 
-  --card: oklch(0.21 0.03 250);
-  --card-foreground: oklch(0.96 0.01 250);
-  --popover: oklch(0.21 0.03 250);
-  --popover-foreground: oklch(0.96 0.01 250);
-
-  --primary: oklch(0.55 0.14 250);
-  --primary-foreground: oklch(0.98 0 0);
-
-  --secondary: oklch(0.26 0.04 250);
-  --secondary-foreground: oklch(0.96 0.01 250);
-
-  --muted: oklch(0.24 0.03 250);
-  --muted-foreground: oklch(0.70 0.02 250);
-
-  --accent: oklch(0.26 0.04 250);
-  --accent-foreground: oklch(0.96 0.01 250);
-
-  --destructive: oklch(0.60 0.20 25);
-  --destructive-foreground: oklch(0.98 0 0);
-
-  --border: oklch(0.26 0.03 250);
-  --input: oklch(0.26 0.03 250);
-  --ring: oklch(0.55 0.14 250);
-
-  --sidebar: oklch(0.185 0.024 250);
-  --sidebar-foreground: oklch(0.95 0.01 250);
-  --sidebar-border: oklch(0.26 0.03 250);
-  --sidebar-active: oklch(0.29 0.075 252);
-  --sidebar-active-foreground: oklch(0.96 0.015 250);
-  --surface-subtle: oklch(0.195 0.024 250);
-
-  --chart-1: oklch(0.55 0.14 250);
-  --chart-2: oklch(0.65 0.15 200);
-  --chart-3: oklch(0.75 0.15 150);
-  --chart-4: oklch(0.70 0.18 100);
-  --chart-5: oklch(0.60 0.20 25);
-
-
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-heading: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-alata), "Alata", var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-mono: var(--font-red-hat-mono), "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius: 0.75rem;
 
-  --shadow-color: rgba(0, 0, 0, 0.4);
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0px 2px 4px -1px var(--shadow-color);
-  --shadow-md: 0px 4px 6px -1px var(--shadow-color);
-  --shadow-lg: 0px 10px 15px -3px var(--shadow-color);
+  --shadow-md: 0px 4px 10px -1px var(--shadow-color);
+  --shadow-lg: 0px 10px 20px -3px var(--shadow-color);
 }
-
 
 @theme inline {
   --color-background: var(--background);
@@ -121,15 +144,30 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
@@ -138,6 +176,7 @@
   --color-sidebar-active: var(--sidebar-active);
   --color-sidebar-active-foreground: var(--sidebar-active-foreground);
   --color-surface-subtle: var(--surface-subtle);
+  --color-surface-variant: var(--surface-variant);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -146,6 +185,7 @@
 
   --font-sans: var(--font-sans);
   --font-display: var(--font-heading);
+  --font-heading: var(--font-heading);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
@@ -187,10 +227,9 @@
   h1,
   h2 {
     font-family: var(--font-heading);
+    font-weight: 400;
   }
 
-  /* EFECTO PREMIUM: Sombra al H1 solo en modo claro */
-  /* NUEVO Efecto Premium: Expansión y contracción desde el centro */
   @keyframes expand-line {
     0% {
       transform: scaleX(0.1);

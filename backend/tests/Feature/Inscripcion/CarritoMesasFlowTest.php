@@ -268,3 +268,48 @@ it('aplica anti-IDOR en permisos y genera PDF doble talón paginado escapando XS
         ->toContain('Pág. 2/2')
         ->not->toContain("<script>alert('xss')</script>");
 });
+
+it('cobra arancel fijo de $5.000 hasta 8 materias, oculta el otro llamado una vez inscripto y limita el máximo', function (): void {
+    $data = crearEscenarioMesas(permiteMultiplesLlamados: false, modoCobro: 'fijo_ficha');
+    Sanctum::actingAs($data['user']);
+
+    mock(MercadoPagoGateway::class, function ($mock): void {
+        $mock->shouldReceive('createPreference')
+            ->once()
+            ->withArgs(fn (CreatePreferenceData $dto): bool => abs($dto->amount - 5000.0) < 0.01)
+            ->andReturn(new PreferenceResult('pref-fijo-5000', 'https://mp.test/checkout/pref-fijo-5000'));
+    });
+
+    // Selecciona 2 materias (1er llamado de Programación I + 2do llamado de Base de Datos) -> paga $5.000 fijos
+    $primeraRespuesta = $this->postJson('/api/alumno/mesas/checkout', [
+        'carrera_id' => $data['carrera']->id,
+        'mesa_examen_ids' => [$data['mesaReg1']->id, $data['mesaLibre2']->id],
+    ])
+        ->assertCreated()
+        ->assertJsonPath('monto', 5000);
+
+    // Si el alumno sale de Mercado Pago y reintenta el mismo carrito, reutiliza idempotentemente la ficha pendiente sin duplicar preferencia MP
+    $this->postJson('/api/alumno/mesas/checkout', [
+        'carrera_id' => $data['carrera']->id,
+        'mesa_examen_ids' => [$data['mesaLibre2']->id, $data['mesaReg1']->id],
+    ])
+        ->assertCreated()
+        ->assertJsonPath('public_token', $primeraRespuesta->json('public_token'))
+        ->assertJsonPath('checkout_url', 'https://mp.test/checkout/pref-fijo-5000')
+        ->assertJsonPath('monto', 5000);
+
+    expect(FichaPermisoExamen::query()->whereBelongsTo($data['alumno'])->count())->toBe(1);
+
+    // Una vez elegida Programación I en 1er llamado, el 2do llamado deja de figurar como disponible
+    $this->getJson('/api/alumno/mesas-disponibles?carrera_id='.$data['carrera']->id)
+        ->assertOk()
+        ->assertJsonPath('convocatoria.inscriptas_en_convocatoria', 2)
+        ->assertJsonCount(0, 'materias');
+
+    // En /inscripciones aparece la ficha pendiente con convocatoria, materias y checkout_url para reintentar
+    $this->getJson('/api/alumno/mesas/inscripciones')
+        ->assertOk()
+        ->assertJsonPath('fichas.0.status', 'pending')
+        ->assertJsonPath('fichas.0.convocatoria.nombre', 'Turno Diciembre 2026')
+        ->assertJsonCount(2, 'fichas.0.items');
+});

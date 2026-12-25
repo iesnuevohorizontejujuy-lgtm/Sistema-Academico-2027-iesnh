@@ -63,8 +63,8 @@ function estadoBadge(estado: string) {
     type BadgeVariant = ComponentProps<typeof Badge>['variant'];
     const map: Record<string, { label: string; variant: BadgeVariant; className?: string }> = {
         inscripto: { label: 'Inscripto', variant: 'soft' },
-        aprobado: { label: 'Aprobado', variant: 'default', className: 'bg-emerald-500/12 text-emerald-700 hover:bg-emerald-500/12 dark:text-emerald-300' },
-        aplazado: { label: 'Aplazado', variant: 'default', className: 'bg-destructive/12 text-destructive hover:bg-destructive/12' },
+        aprobado: { label: 'Aprobado', variant: 'success' },
+        aplazado: { label: 'Aplazado', variant: 'destructive' },
         ausente: { label: 'Ausente', variant: 'secondary' },
     };
     const cfg = map[estado] || { label: estado, variant: 'outline' };
@@ -75,7 +75,7 @@ function condicionBadge(condicion?: string) {
     if (condicion === 'regular') {
         return <Badge variant="soft">Regular</Badge>;
     }
-    return <Badge variant="outline" className="border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-300">Libre</Badge>;
+    return <Badge variant="warning">Libre</Badge>;
 }
 
 // ── Página ──
@@ -274,8 +274,8 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                                 {mesa.materia?.nombre ?? 'Mesa de Examen'}
                             </h1>
                             <Badge
-                                variant={cerrada ? 'secondary' : 'soft'}
-                                className={cerrada ? 'text-xs' : 'text-xs bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'}
+                                variant={cerrada ? 'secondary' : 'success'}
+                                className="text-xs"
                             >
                                 {cerrada ? 'Acta Cerrada' : 'Acta Abierta'}
                             </Badge>
@@ -327,7 +327,7 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                 {resumen.total > 0 && (
                     <div className="flex flex-wrap gap-4 text-xs">
                         {resumen.aprobados > 0 && (
-                            <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-medium">
+                            <span className="flex items-center gap-1.5 text-success font-medium">
                                 <CheckCircle2 className="h-3.5 w-3.5" /> {resumen.aprobados} aprobados
                             </span>
                         )}
@@ -385,6 +385,7 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
                             <input
                                 type="search"
+                                aria-label="Buscar alumno o DNI"
                                 placeholder="Buscar alumno o DNI"
                                 value={search}
                                 onChange={(e) => {
@@ -399,7 +400,7 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
             )}
 
             {/* ── Card de Tabla ── */}
-            <div className="bg-card rounded-2xl border border-border flex flex-col overflow-hidden">
+            <div className="bg-card rounded-[20px] border border-border flex flex-col overflow-hidden">
                 <div className="overflow-x-auto">
                     {inscripciones.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
@@ -430,6 +431,9 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                                     const local = locales[insc.id] || { nota: '', folio: '', libro: '' };
                                     const isSaving = saving.has(insc.id);
                                     const yaCalificado = insc.estado !== 'inscripto';
+                                    const alumnoNombre = insc.alumno
+                                        ? `${insc.alumno.apellido}, ${insc.alumno.nombre}`
+                                        : `alumno #${insc.id}`;
 
                                     return (
                                         <TableRow key={insc.id} className={`h-14 ${yaCalificado ? 'opacity-80' : ''}`}>
@@ -458,6 +462,7 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                                                         min={1}
                                                         max={10}
                                                         step={1}
+                                                        aria-label={`Nota de ${alumnoNombre}`}
                                                         className="w-20 h-9 rounded-xl text-center mx-auto tabular-nums"
                                                         value={local.nota}
                                                         onChange={(e) =>
@@ -472,6 +477,7 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                                                     <span className="text-sm tabular-nums">{insc.folio || '—'}</span>
                                                 ) : (
                                                     <Input
+                                                        aria-label={`Folio de ${alumnoNombre}`}
                                                         className="w-20 h-9 rounded-xl"
                                                         value={local.folio}
                                                         onChange={(e) =>
@@ -487,6 +493,7 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                                                     <span className="text-sm tabular-nums">{insc.libro || '—'}</span>
                                                 ) : (
                                                     <Input
+                                                        aria-label={`Libro de ${alumnoNombre}`}
                                                         className="w-20 h-9 rounded-xl"
                                                         value={local.libro}
                                                         onChange={(e) =>
@@ -506,7 +513,6 @@ export default function ActaMesaPage({ params }: { params: Promise<{ id: string 
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
-                                                            className="rounded-xl"
                                                             disabled={isSaving || !dirty.has(insc.id)}
                                                             onClick={() => handleGuardarNota(insc.id)}
                                                         >

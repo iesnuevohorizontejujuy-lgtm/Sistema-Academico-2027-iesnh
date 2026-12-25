@@ -33,7 +33,7 @@ class ConvocatoriaExamenForm
                         Select::make('modo_cobro')
                             ->label('Modo de cobro')
                             ->options([
-                                'fijo_ficha' => 'Monto fijo por ficha',
+                                'fijo_ficha' => 'Monto fijo por convocatoria / ficha',
                                 'por_mesa' => 'Monto por cada mesa',
                             ])
                             ->required()
@@ -42,7 +42,7 @@ class ConvocatoriaExamenForm
                             ->label('Arancel (ARS)')
                             ->numeric()
                             ->required()
-                            ->default(0)
+                            ->default(5000)
                             ->minValue(0),
                         Select::make('cantidad_llamados')
                             ->label('Cantidad de llamados')
@@ -61,7 +61,7 @@ class ConvocatoriaExamenForm
                             ->maxValue(20),
                         Toggle::make('permite_multiples_llamados_misma_materia')
                             ->label('Permitir 1er y 2do llamado de la misma materia')
-                            ->default(true),
+                            ->default(false),
                         Toggle::make('permite_libre_sin_cursada')
                             ->label('Permitir libre sin cursada previa')
                             ->default(false),

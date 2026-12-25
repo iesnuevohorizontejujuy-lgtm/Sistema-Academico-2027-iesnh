@@ -1,164 +1,367 @@
 'use client';
 
+import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { BookOpenCheck, CalendarDays, ClipboardList, GraduationCap } from 'lucide-react';
-import { CalendarioSemanal } from './CalendarioSemanal';
+import { ArrowRight, GraduationCap } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { ProximoExamenCard } from './ProximoExamenCard';
 import { TrabajoPracticoCard } from './TrabajoPractico';
-import type { CursoAgenda } from '../types';
+import type { CursoAgenda, HorarioClase } from '../types';
 
 const EMPTY_COURSES: CursoAgenda[] = [];
 
+const DAY_ORDER = ['lunes', 'martes', 'miercoles', 'miércoles', 'jueves', 'viernes', 'sabado', 'sábado'];
+
+const DAY_LABELS: Record<string, { full: string; short: string }> = {
+  lunes: { full: 'Lunes', short: 'Lun' },
+  martes: { full: 'Martes', short: 'Mar' },
+  miercoles: { full: 'Miércoles', short: 'Mié' },
+  'miércoles': { full: 'Miércoles', short: 'Mié' },
+  jueves: { full: 'Jueves', short: 'Jue' },
+  viernes: { full: 'Viernes', short: 'Vie' },
+  sabado: { full: 'Sábado', short: 'Sáb' },
+  'sábado': { full: 'Sábado', short: 'Sáb' },
+};
+
+interface EncuentroRow {
+  diaKey: string;
+  diaFull: string;
+  diaShort: string;
+  horaInicio: string;
+  horaFin: string;
+  aula: string;
+}
+
+interface MateriaEnCursoItem {
+  key: string;
+  nombre: string;
+  docente: string;
+  aulaPrincipal: string;
+  proximoSlot: string;
+  encuentros: EncuentroRow[];
+}
+
 function nombreCurso(curso: CursoAgenda): string {
-    return curso.division || curso.nombre || 'Curso sin nombre';
+  return curso.division || curso.nombre || 'Curso asignado';
 }
 
-function cantidadClases(curso: CursoAgenda): number {
-    return Object.values(curso.horarios ?? {}).reduce((total, clases) => total + (clases?.length ?? 0), 0);
+function formatDay(rawKey: string): { full: string; short: string } {
+  const norm = rawKey.trim().toLowerCase();
+  if (DAY_LABELS[norm]) return DAY_LABELS[norm];
+  const clean = rawKey.trim();
+  const cap = clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : 'Día';
+  return { full: cap, short: cap.slice(0, 3) };
 }
 
-export default function CursosAgendaClient({ cursos = EMPTY_COURSES }: { cursos?: CursoAgenda[] }) {
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-    const cursosSeguros = Array.isArray(cursos) ? cursos : EMPTY_COURSES;
-    const cursoParam = searchParams.get('curso');
-    const cursoActual = cursosSeguros.find((curso) => String(curso.id) === cursoParam) ?? cursosSeguros[0] ?? null;
+function formatHour(raw?: string): string {
+  if (!raw) return '—';
+  return raw.slice(0, 5);
+}
 
-    const seleccionarCurso = (curso: CursoAgenda) => {
-        const params = new URLSearchParams(searchParams.toString());
+function buildMateriasFromCurso(curso: CursoAgenda): MateriaEnCursoItem[] {
+  const map = new Map<string, MateriaEnCursoItem>();
+  const entries = Object.entries(curso.horarios ?? {}).sort(([a], [b]) => {
+    const idxA = DAY_ORDER.indexOf(a.toLowerCase());
+    const idxB = DAY_ORDER.indexOf(b.toLowerCase());
+    return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+  });
 
-        if (curso.id !== undefined) {
-            params.set('curso', String(curso.id));
-        } else {
-            params.delete('curso');
+  for (const [dayKey, clases] of entries) {
+    if (!Array.isArray(clases)) continue;
+    const day = formatDay(dayKey);
+
+    for (const clase of clases as HorarioClase[]) {
+      const nombre = clase.materia?.nombre?.trim() || 'Materia sin nombre';
+      const key = clase.materia?.id !== undefined ? String(clase.materia.id) : nombre.toLowerCase();
+      const horaInicio = formatHour(clase.hora_inicio);
+      const horaFin = formatHour(clase.hora_fin);
+      const aula = clase.aula?.trim() || 'A confirmar';
+      const encuentro: EncuentroRow = {
+        diaKey: dayKey,
+        diaFull: day.full,
+        diaShort: day.short,
+        horaInicio,
+        horaFin,
+        aula,
+      };
+
+      const existing = map.get(key);
+      if (existing) {
+        existing.encuentros.push(encuentro);
+        if (existing.docente === 'A confirmar' && clase.docente) {
+          existing.docente = clase.docente;
         }
+        if (existing.aulaPrincipal === 'A confirmar' && clase.aula) {
+          existing.aulaPrincipal = clase.aula;
+        }
+      } else {
+        map.set(key, {
+          key,
+          nombre,
+          docente: clase.docente?.trim() || 'A confirmar',
+          aulaPrincipal: aula,
+          proximoSlot: horaInicio !== '—' ? `${day.short} ${horaInicio}` : day.short,
+          encuentros: [encuentro],
+        });
+      }
+    }
+  }
 
-        const query = params.toString();
-        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-    };
+  return Array.from(map.values());
+}
 
-    if (!cursoActual) {
-        return (
-            <div className="mx-auto max-w-7xl space-y-6 pb-12 pt-2">
-                <header>
-                    <h1 className="text-2xl font-semibold leading-8 tracking-tight text-foreground">Mis cursos</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Consultá tus horarios, evaluaciones y actividades del ciclo lectivo.
-                    </p>
-                </header>
-                <section className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
-                    <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                        <GraduationCap className="size-5" aria-hidden="true" />
-                    </span>
-                    <h2 className="font-semibold text-foreground">Todavía no tenés cursos asignados</h2>
-                    <p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">
-                        Cuando Administración confirme tu inscripción, el cronograma aparecerá en esta sección.
-                    </p>
-                </section>
-            </div>
-        );
+export default function CursosAgendaClient({
+  cursos = EMPTY_COURSES,
+  careerBanner,
+  academicYear = new Date().getFullYear(),
+}: {
+  cursos?: CursoAgenda[];
+  careerBanner: ReactNode;
+  academicYear?: number;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const cursosSeguros = Array.isArray(cursos) ? cursos : EMPTY_COURSES;
+  const cursoParam = searchParams.get('curso');
+  const cursoActual =
+    cursosSeguros.find((curso) => String(curso.id) === cursoParam) ?? cursosSeguros[0] ?? null;
+
+  const materiasEnCurso = useMemo(
+    () => (cursoActual ? buildMateriasFromCurso(cursoActual) : []),
+    [cursoActual],
+  );
+
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const selectedMateria =
+    materiasEnCurso.find((m) => m.key === selectedKey) ?? materiasEnCurso[0] ?? null;
+
+  const seleccionarCurso = (curso: CursoAgenda) => {
+    setSelectedKey(null);
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (curso.id !== undefined) {
+      params.set('curso', String(curso.id));
+    } else {
+      params.delete('curso');
     }
 
-    const clases = cantidadClases(cursoActual);
-    const examenes = cursoActual.examenes?.length ?? 0;
-    const actividades = cursoActual.tps?.length ?? 0;
-    const tieneActividades = actividades > 0;
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
+  if (!cursoActual) {
     return (
-        <div className="mx-auto max-w-7xl space-y-6 pb-12 pt-2">
-            <header className="space-y-4">
-                <div>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="text-2xl font-semibold leading-8 tracking-tight text-foreground">
-                            Mis cursos
-                        </h1>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                            <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                            Cursada activa
-                        </span>
-                    </div>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Organizá tu semana y consultá las próximas actividades de tu cursada.
-                    </p>
-                </div>
-
-                <dl className="grid grid-cols-1 divide-y divide-border rounded-2xl border border-border bg-surface-subtle/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                    <div className="flex items-center gap-3 px-4 py-3.5">
-                        <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                            <CalendarDays className="size-4" aria-hidden="true" />
-                        </span>
-                        <div>
-                            <dt className="text-xs font-medium text-muted-foreground">Clases semanales</dt>
-                            <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-foreground">{clases}</dd>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-3 px-4 py-3.5">
-                        <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                            <BookOpenCheck className="size-4" aria-hidden="true" />
-                        </span>
-                        <div>
-                            <dt className="text-xs font-medium text-muted-foreground">Próximas evaluaciones</dt>
-                            <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-foreground">{examenes}</dd>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-3 px-4 py-3.5">
-                        <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                            <ClipboardList className="size-4" aria-hidden="true" />
-                        </span>
-                        <div>
-                            <dt className="text-xs font-medium text-muted-foreground">Actividades prácticas</dt>
-                            <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-foreground">{actividades}</dd>
-                        </div>
-                    </div>
-                </dl>
-            </header>
-
-            {cursosSeguros.length > 1 ? (
-                <nav aria-label="Seleccionar curso" className="overflow-x-auto border-b border-border">
-                    <div className="flex min-w-max gap-6">
-                        {cursosSeguros.map((curso, index) => {
-                            const isActive = String(curso.id ?? index) === String(cursoActual.id ?? 0);
-
-                            return (
-                                <button
-                                    key={curso.id ?? index}
-                                    type="button"
-                                    onClick={() => seleccionarCurso(curso)}
-                                    aria-current={isActive ? 'page' : undefined}
-                                    className={`relative pb-3 pt-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 ${
-                                        isActive
-                                            ? 'font-semibold text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-primary'
-                                            : 'font-medium text-muted-foreground hover:text-foreground'
-                                    }`}
-                                >
-                                    {nombreCurso(curso)}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </nav>
-            ) : null}
-
-            <section aria-labelledby="cronograma-semanal" className="overflow-hidden rounded-2xl border border-border bg-card">
-                <div className="flex flex-col gap-2 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <div className="min-w-0">
-                        <h2 id="cronograma-semanal" className="text-lg font-semibold text-foreground">Cronograma semanal</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">Horarios y aulas de tu semana de cursada.</p>
-                    </div>
-                    <span className="w-fit max-w-full truncate rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                        {nombreCurso(cursoActual)}
-                    </span>
-                </div>
-                <div className="p-4 sm:p-6">
-                    <CalendarioSemanal horarios={cursoActual.horarios} />
-                </div>
-            </section>
-
-            <div className={tieneActividades ? 'grid gap-6 lg:grid-cols-2' : 'grid gap-6'}>
-                <ProximoExamenCard examenes={cursoActual.examenes} />
-                {tieneActividades ? <TrabajoPracticoCard tps={cursoActual.tps} /> : null}
-            </div>
+      <div className="space-y-6 pb-8">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">{careerBanner}</div>
+          <div className="flex flex-col justify-center gap-1 lg:col-span-5 lg:pt-4">
+            <h1 className="font-display text-xl text-primary sm:text-2xl">Materias en curso</h1>
+            <p className="text-xs text-muted-foreground">Ciclo Lectivo {academicYear}</p>
+          </div>
         </div>
+
+        <section className="flex flex-col items-center rounded-[20px] border border-dashed border-border bg-card px-6 py-14 text-center">
+          <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <GraduationCap className="size-5" aria-hidden="true" />
+          </span>
+          <h2 className="font-display text-lg text-foreground">
+            Todavía no tenés cursos asignados
+          </h2>
+          <p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">
+            Cuando Administración confirme tu inscripción, tus materias en curso y horarios aparecerán acá.
+          </p>
+        </section>
+      </div>
     );
+  }
+
+  const cursoLabel = nombreCurso(cursoActual);
+  const tieneExamenes = (cursoActual.examenes?.length ?? 0) > 0;
+  const tieneActividades = (cursoActual.tps?.length ?? 0) > 0;
+
+  return (
+    <div className="space-y-6 pb-8">
+      {/* Banner flotante de carrera + selector de curso */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">{careerBanner}</div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-5 lg:pt-4">
+          <div>
+            <h1 className="font-display text-xl text-primary sm:text-2xl">Materias en curso</h1>
+            <p className="text-xs text-muted-foreground">
+              Ciclo Lectivo {academicYear} · {materiasEnCurso.length}{' '}
+              {materiasEnCurso.length === 1 ? 'materia' : 'materias'}
+            </p>
+          </div>
+
+          {cursosSeguros.length > 1 ? (
+            <nav
+              aria-label="Seleccionar curso"
+              className="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-muted p-1"
+            >
+              {cursosSeguros.map((curso, index) => {
+                const isActive = String(curso.id ?? index) === String(cursoActual.id ?? 0);
+                return (
+                  <button
+                    key={curso.id ?? index}
+                    type="button"
+                    onClick={() => seleccionarCurso(curso)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'rounded-full px-3 py-1 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      isActive
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {nombreCurso(curso)}
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <span className="rounded-full bg-muted px-3 py-1 font-mono text-xs font-medium text-muted-foreground">
+              {cursoLabel}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Layout minimalista ~58% izquierda (grilla 2 cols) / ~42% derecha (detalle limpio) */}
+      {materiasEnCurso.length === 0 ? (
+        <section className="rounded-[20px] border border-dashed border-border bg-card px-6 py-12 text-center">
+          <p className="text-sm font-medium text-foreground">
+            Todavía no hay horarios cargados para {cursoLabel}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Cuando Preceptoría publique los encuentros semanales, los vas a ver acá.
+          </p>
+        </section>
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* Izquierda (7 cols): grilla de 2 columnas de tarjetas ultra-compactas de 4 datos */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-1 xl:grid-cols-2">
+            {materiasEnCurso.map((mat) => {
+              const isSelected = selectedMateria?.key === mat.key;
+              return (
+                <button
+                  key={mat.key}
+                  type="button"
+                  onClick={() => setSelectedKey(mat.key)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'flex items-center justify-between gap-3 rounded-[20px] bg-card p-5 text-left shadow-2xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    isSelected
+                      ? 'border-2 border-secondary'
+                      : 'border border-border hover:border-secondary',
+                  )}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <span className="block truncate text-xs font-semibold text-secondary">
+                      {cursoLabel}
+                    </span>
+                    <span className="block text-sm font-semibold leading-snug text-foreground">
+                      {mat.nombre}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {mat.docente !== 'A confirmar'
+                        ? mat.docente
+                        : `${mat.encuentros.length} ${mat.encuentros.length === 1 ? 'encuentro' : 'encuentros'}/sem`}
+                    </span>
+                  </div>
+
+                  <span className="shrink-0 rounded-full bg-secondary-container/25 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-primary">
+                    {mat.proximoSlot}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Derecha (5 cols): Panel limpio de detalle de la materia seleccionada */}
+          {selectedMateria && (
+            <section
+              aria-label="Detalle de cursado"
+              className="flex flex-col gap-5 rounded-[20px] border border-border bg-card p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:col-span-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <span className="block text-xs font-semibold text-secondary">{cursoLabel}</span>
+                  <h2 className="font-display text-lg leading-snug text-foreground">
+                    {selectedMateria.nombre}
+                  </h2>
+                </div>
+                <span className="shrink-0 rounded-full bg-secondary-container/25 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-primary">
+                  {selectedMateria.encuentros.length}{' '}
+                  {selectedMateria.encuentros.length === 1 ? 'clase/sem' : 'clases/sem'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 rounded-xl bg-muted p-4 sm:grid-cols-2">
+                <div className="min-w-0 space-y-0.5">
+                  <span className="text-xs text-muted-foreground">Docente</span>
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    {selectedMateria.docente}
+                  </p>
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <span className="text-xs text-muted-foreground">Espacio asignado</span>
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    {selectedMateria.aulaPrincipal}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">Encuentros semanales</p>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-border text-xs font-semibold text-muted-foreground">
+                        <th className="py-2 pr-3 font-semibold">Día</th>
+                        <th className="py-2 pr-3 font-semibold">Horario</th>
+                        <th className="py-2 font-semibold">Aula</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/60 text-sm">
+                      {selectedMateria.encuentros.map((enc, idx) => (
+                        <tr key={`${enc.diaKey}-${enc.horaInicio}-${idx}`}>
+                          <td className="py-2.5 pr-3 font-medium text-foreground">{enc.diaFull}</td>
+                          <td className="py-2.5 pr-3 font-mono text-xs tabular-nums text-muted-foreground">
+                            {enc.horaInicio}
+                            {enc.horaFin !== '—' ? ` – ${enc.horaFin}` : ''}
+                          </td>
+                          <td className="py-2.5 text-xs text-secondary">{enc.aula}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end border-t border-border pt-3.5">
+                <Link
+                  href="/sga/situacion-academica"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span>Ver historial y mesas</span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {(tieneExamenes || tieneActividades) && (
+        <div className={tieneExamenes && tieneActividades ? 'grid gap-6 lg:grid-cols-2' : 'grid gap-6'}>
+          {tieneExamenes ? <ProximoExamenCard examenes={cursoActual.examenes} /> : null}
+          {tieneActividades ? <TrabajoPracticoCard tps={cursoActual.tps} /> : null}
+        </div>
+      )}
+    </div>
+  );
 }

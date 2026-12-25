@@ -13,29 +13,29 @@ type UploadHandler = (event: ChangeEvent<HTMLInputElement>, tipoDocumento: strin
 function DocumentStatus({ status, label }: { status: string; label?: string }) {
   if (status === 'verificado') {
     return (
-      <Badge className="gap-1 border-transparent bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300">
-        <CheckCircle2 aria-hidden="true" className="size-3" />
+      <Badge variant="success">
+        <CheckCircle2 aria-hidden="true" />
         {label || 'Verificado'}
       </Badge>
     );
   }
   if (status === 'observado') {
     return (
-      <Badge className="gap-1 border-transparent bg-destructive/15 text-destructive hover:bg-destructive/15">
-        <XCircle aria-hidden="true" className="size-3" />
+      <Badge variant="destructive">
+        <XCircle aria-hidden="true" />
         {label || 'Observado'}
       </Badge>
     );
   }
   if (status === 'presentado_digital' || status === 'presentado_fisico') {
     return (
-      <Badge variant="soft" className="gap-1">
-        <Clock3 aria-hidden="true" className="size-3" />
+      <Badge variant="info">
+        <Clock3 aria-hidden="true" />
         {label || 'Presentado'}
       </Badge>
     );
   }
-  return <Badge variant="secondary" className="text-muted-foreground">{label || 'Pendiente'}</Badge>;
+  return <Badge variant="status">{label || 'Pendiente'}</Badge>;
 }
 
 function DocItem({
@@ -52,17 +52,17 @@ function DocItem({
   const isPending = doc.estado === 'pendiente';
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-5">
+    <div className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between md:px-6">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[15px] font-semibold">{doc.tipo_documento_label}</span>
+          <span className="text-sm font-semibold text-foreground">{doc.tipo_documento_label}</span>
           <DocumentStatus status={doc.estado} label={doc.estado_label} />
           {doc.presentado_fisico ? (
             <Badge variant="outline" className="text-[11px]">Físico OK</Badge>
           ) : null}
         </div>
         {doc.estado === 'observado' && doc.observaciones ? (
-          <p className="mt-1.5 text-[13px] leading-5 text-destructive">
+          <p className="mt-1.5 rounded-lg bg-error-container/60 px-3 py-1.5 text-xs leading-5 text-on-error-container">
             <span className="font-semibold">Observación:</span> {doc.observaciones}
           </p>
         ) : null}
@@ -70,7 +70,7 @@ function DocItem({
 
       <div className="flex shrink-0 items-center gap-2">
         {doc.tiene_archivo ? (
-          <Button variant="outline" size="sm" className="rounded-xl" asChild>
+          <Button variant="outline" size="sm" asChild>
             <a href={`/sga/documentos/${doc.id}/archivo`} target="_blank" rel="noopener noreferrer">
               <FileText aria-hidden="true" className="size-3.5" />
               Ver archivo
@@ -93,8 +93,7 @@ function DocItem({
             <Button
               type="button"
               size="sm"
-              variant="outline"
-              className="rounded-xl"
+              variant={isPending ? 'default' : 'outline'}
               disabled={isUploading}
               onClick={() => inputRef.current?.click()}
             >
@@ -124,28 +123,24 @@ export function LegajosCard({
   uploadingTipo: string | null;
 }) {
   return (
-    <Card className="rounded-2xl py-0 shadow-none">
-      <CardHeader className="border-b px-5 py-4 md:px-6">
+    <Card className="py-0 shadow-2xs">
+      <CardHeader className="border-b border-border px-5 py-4 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <FolderOpen aria-hidden="true" className="size-4" />
+            <span className="flex size-10 items-center justify-center rounded-xl bg-surface-variant text-primary">
+              <FolderOpen aria-hidden="true" className="size-[18px]" />
             </span>
             <div>
-              <CardTitle className="text-base">Legajo documental</CardTitle>
-              <p className="mt-0.5 text-[13px] text-muted-foreground">
+              <CardTitle className="font-display text-lg font-normal text-foreground">
+                Legajo documental
+              </CardTitle>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Subí tu documentación digital para su verificación en Preceptoría.
               </p>
             </div>
           </div>
 
-          <Badge
-            className={
-              legajoCompleto
-                ? 'border-transparent bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300'
-                : 'border-transparent bg-amber-500/15 text-amber-700 hover:bg-amber-500/15 dark:text-amber-300'
-            }
-          >
+          <Badge variant={legajoCompleto ? 'success' : 'warning'}>
             {legajoCompleto ? 'Legajo completo' : 'Pendiente de verificación'}
           </Badge>
         </div>
@@ -161,7 +156,7 @@ export function LegajosCard({
             </p>
           </div>
         ) : (
-          <div className="divide-y">
+          <div className="divide-y divide-border">
             {documentos.map((doc) => (
               <DocItem
                 key={doc.id}

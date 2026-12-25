@@ -124,9 +124,9 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
                         Verificá que tus datos estén actualizados. Por seguridad, sólo pueden modificarse cada 21 días.
                     </p>
                     {proximaEdicionDatosPersonales && !puedeEditarDatosPersonales ? (
-                        <div className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-50/80 p-3.5 text-xs leading-5 text-amber-900 dark:border-amber-300/30 dark:bg-amber-500/10 dark:text-amber-200">
+                        <div className="mt-4 rounded-xl border border-border border-l-4 border-l-warning bg-muted/40 p-3.5 text-xs leading-5 text-muted-foreground">
                             Vas a poder volver a modificar tus datos personales desde el{' '}
-                            <strong className="font-semibold">
+                            <strong className="font-mono font-semibold text-foreground">
                                 {new Date(`${proximaEdicionDatosPersonales}T00:00:00`).toLocaleDateString('es-AR')}
                             </strong>.
                         </div>
@@ -148,7 +148,7 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
                                 maxLength={100}
                                 autoComplete="given-name"
                                 disabled={!puedeEditarDatosPersonales}
-                                className="h-11 rounded-2xl px-4"
+                                className="h-11 rounded-[10px] px-4"
                             />
                         </div>
 
@@ -165,7 +165,7 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
                                 maxLength={100}
                                 autoComplete="family-name"
                                 disabled={!puedeEditarDatosPersonales}
-                                className="h-11 rounded-2xl px-4"
+                                className="h-11 rounded-[10px] px-4"
                             />
                         </div>
                     </div>
@@ -183,7 +183,7 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
                                 autoComplete="tel"
                                 placeholder="Ej.: 388 400-1234"
                                 disabled={!puedeEditarDatosPersonales}
-                                className="h-11 rounded-2xl px-4"
+                                className="h-11 rounded-[10px] px-4"
                             />
                         </div>
 
@@ -196,7 +196,7 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
                                 disabled={!puedeEditarDatosPersonales}
                                 name="localidad_id"
                                 autoComplete="address-level2"
-                                className="h-11 w-full rounded-2xl border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="h-11 w-full rounded-[10px] border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:border-secondary focus-visible:ring-3 focus-visible:ring-secondary/20 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <option value="">Seleccioná una localidad</option>
                                 {localidades.map((localidad) => (
@@ -219,7 +219,7 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
                             autoComplete="street-address"
                             placeholder="Ej.: Av. Libertador 1234"
                             disabled={!puedeEditarDatosPersonales}
-                            className="h-11 rounded-2xl px-4"
+                            className="h-11 rounded-[10px] px-4"
                         />
                     </div>
 
@@ -241,12 +241,12 @@ export function DatosPersonalesForm({ data, alumno = {}, localidades = [], userN
             </section>
 
             <AlertDialog open={mostrarAlertaDatosPersonales} onOpenChange={setMostrarAlertaDatosPersonales}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-[20px]">
                     <AlertDialogHeader>
-                        <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                        <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-warning-container text-on-warning-container">
                             <AlertTriangle size={18} />
                         </div>
-                        <AlertDialogTitle>Confirmar guardado de datos personales</AlertDialogTitle>
+                        <AlertDialogTitle className="font-display font-normal">Confirmar guardado de datos personales</AlertDialogTitle>
                         <AlertDialogDescription>
                             Si continuás, Nombre, Apellido, Teléfono, Localidad y Dirección no se podrán modificar por 21 días.
                         </AlertDialogDescription>

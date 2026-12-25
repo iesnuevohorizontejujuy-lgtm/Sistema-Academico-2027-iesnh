@@ -1,75 +1,102 @@
-import { BookOpenCheck, CalendarDays, CheckCircle2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { BookOpen, BookOpenCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 interface TituloCardProps {
-    cicloLectivo: number;
-    disponibles: number;
-    inscripciones: number;
-    inscripcionAbierta: boolean;
+  cicloLectivo: number;
+  disponibles: number;
+  inscripciones: number;
+  inscripcionAbierta: boolean;
+  variant?: 'disponibles' | 'inscriptas';
+  carreraNombre?: string | null;
+  careerFilter?: ReactNode;
 }
 
 export function TituloCard({
-    cicloLectivo,
-    disponibles,
-    inscripciones,
-    inscripcionAbierta,
+  cicloLectivo,
+  disponibles,
+  inscripciones,
+  inscripcionAbierta,
+  variant = 'disponibles',
+  carreraNombre = null,
+  careerFilter = null,
 }: TituloCardProps) {
-    return (
-        <header className="space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="text-2xl font-semibold leading-8 tracking-tight text-foreground">
-                            Inscripción a materias
-                        </h1>
-                        <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                                inscripcionAbierta
-                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                            }`}
-                        >
-                            <span
-                                className={`size-1.5 rounded-full ${inscripcionAbierta ? 'bg-emerald-500' : 'bg-amber-500'}`}
-                                aria-hidden="true"
-                            />
-                            {inscripcionAbierta ? 'Período habilitado' : 'Período cerrado'}
-                        </span>
-                    </div>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Revisá tu cursada actual y elegí las materias que vas a cursar durante el ciclo lectivo.
-                    </p>
-                </div>
-            </div>
+  const isInscriptas = variant === 'inscriptas';
 
-            <dl className="grid grid-cols-1 divide-y divide-border rounded-2xl border border-border bg-surface-subtle/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                <div className="flex items-center gap-3 px-4 py-3.5">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <CalendarDays className="size-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                        <dt className="text-xs font-medium text-muted-foreground">Ciclo lectivo</dt>
-                        <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-foreground">{cicloLectivo}</dd>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3 px-4 py-3.5">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <CheckCircle2 className="size-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                        <dt className="text-xs font-medium text-muted-foreground">Cursadas registradas</dt>
-                        <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-foreground">{inscripciones}</dd>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3 px-4 py-3.5">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <BookOpenCheck className="size-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                        <dt className="text-xs font-medium text-muted-foreground">Materias disponibles</dt>
-                        <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-foreground">{disponibles}</dd>
-                    </div>
-                </div>
-            </dl>
-        </header>
-    );
+  return (
+    <header className="flex flex-col gap-5 rounded-[20px] border border-border bg-card p-5 shadow-2xs sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-secondary">
+              {isInscriptas ? 'Mis cursadas' : 'Inscripción a cursado'} · Ciclo{' '}
+              <span className="font-mono tabular-nums">{cicloLectivo}</span>
+            </span>
+            {isInscriptas ? (
+              <Badge
+                variant={inscripciones > 0 ? 'success' : 'status'}
+                className="font-mono tabular-nums"
+              >
+                {inscripciones} {inscripciones === 1 ? 'registrada' : 'registradas'}
+              </Badge>
+            ) : (
+              <Badge variant={inscripcionAbierta ? 'success' : 'warning'}>
+                <span
+                  className={`size-1.5 rounded-full ${inscripcionAbierta ? 'bg-success' : 'bg-warning'}`}
+                  aria-hidden="true"
+                />
+                {inscripcionAbierta ? 'Período habilitado' : 'Período cerrado'}
+              </Badge>
+            )}
+          </div>
+          <h1 className="font-display text-2xl leading-tight text-foreground sm:text-[28px] sm:leading-9">
+            {isInscriptas ? 'Materias inscriptas' : 'Inscripción a materias'}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {isInscriptas
+              ? 'Consultá tus cursadas registradas y descargá tu ficha oficial de inscripción.'
+              : 'Elegí las materias y comisiones que vas a cursar durante este período académico.'}
+          </p>
+        </div>
+
+        {careerFilter ? <div className="shrink-0">{careerFilter}</div> : null}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+        <div className="flex items-center gap-3 rounded-xl bg-muted px-4 py-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary-container/25 text-secondary">
+            <BookOpen aria-hidden="true" className="size-4" />
+          </span>
+          <div className="flex items-baseline gap-2">
+            <span className="font-mono text-lg font-medium tabular-nums text-primary">
+              {disponibles}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {disponibles === 1 ? 'disponible' : 'disponibles'}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 rounded-xl bg-muted px-4 py-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success-container text-success">
+            <BookOpenCheck aria-hidden="true" className="size-4" />
+          </span>
+          <div className="flex items-baseline gap-2">
+            <span className="font-mono text-lg font-medium tabular-nums text-primary">
+              {inscripciones}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {inscripciones === 1 ? 'inscripta' : 'inscriptas'}
+            </span>
+          </div>
+        </div>
+
+        {carreraNombre ? (
+          <span className="ml-auto hidden truncate text-xs font-medium text-muted-foreground lg:inline">
+            {carreraNombre}
+          </span>
+        ) : null}
+      </div>
+    </header>
+  );
 }

@@ -27,6 +27,7 @@ export async function checkoutMateriasAction(
         });
 
         revalidatePath('/sga/materias');
+        revalidatePath('/sga/materias/inscriptas');
         return {
             success: true,
             alreadyPaid: Boolean(res.already_paid || res.status === 'approved'),

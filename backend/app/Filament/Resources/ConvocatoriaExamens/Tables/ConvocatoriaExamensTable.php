@@ -30,10 +30,13 @@ class ConvocatoriaExamensTable
                     ->label('Cierre')
                     ->dateTime('d/m/Y H:i'),
                 TextColumn::make('modo_cobro')
-                    ->label('Modo'),
+                    ->label('Modo')
+                    ->formatStateUsing(fn (?string $state): string => $state === 'por_mesa' ? 'Por mesa' : 'Fijo por ficha'),
                 TextColumn::make('monto')
                     ->label('Arancel')
                     ->money('ARS'),
+                TextColumn::make('max_materias_por_ficha')
+                    ->label('Máx. materias'),
                 TextColumn::make('cantidad_llamados')
                     ->label('Llamados'),
                 IconColumn::make('habilitado')

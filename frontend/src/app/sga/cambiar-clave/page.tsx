@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useActionState } from 'react';
-import { AlertCircle, KeyRound, Loader2, ShieldCheck } from 'lucide-react';
+import { useActionState, useState } from 'react';
+import { AlertCircle, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import { changePasswordAction } from '../actions';
 
 export default function ChangePasswordPage() {
@@ -12,37 +12,40 @@ export default function ChangePasswordPage() {
   );
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface-subtle px-4 py-10">
-      <section className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 sm:p-8">
-        <div className="mb-7 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center overflow-hidden rounded-xl border bg-white">
-              <Image src="/IsnhLogo.png" width={44} height={44} alt="Logo del IES Nuevo Horizonte" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold">IES Nuevo Horizonte</p>
-              <p className="text-xs text-muted-foreground">Sistema de Gestión Académica</p>
-            </div>
+    <main id="contenido-principal" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-8">
+      <article className="flex w-full max-w-md flex-col gap-6 rounded-[20px] border border-border-strong/70 bg-card p-6 shadow-sm sm:p-8">
+        <header className="flex flex-col items-center gap-3 text-center">
+          <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-2xs ring-1 ring-border">
+            <Image
+              src="/IsnhLogo.png"
+              width={64}
+              height={64}
+              alt="Emblema institucional IESNH"
+              className="object-contain"
+              priority
+            />
+          </span>
+          <div className="space-y-1">
+            <h1 className="font-display text-[28px] leading-9 text-primary">
+              Creá una contraseña segura
+            </h1>
+            <p className="text-sm leading-5 text-muted-foreground">
+              Como ingresaste con una clave provisoria, debés reemplazarla antes de usar el SGA.
+            </p>
           </div>
-          <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <ShieldCheck aria-hidden="true" className="size-5" />
-          </div>
-        </div>
-
-        <h1 className="text-2xl font-semibold tracking-tight">Creá una contraseña segura</h1>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Como ingresaste con una clave provisoria, debés reemplazarla antes de usar el SGA.
-          No utilices tu DNI como nueva contraseña.
-        </p>
+        </header>
 
         {state?.error && (
-          <div role="alert" className="mt-6 flex gap-3 rounded-xl border border-destructive/25 bg-destructive/10 p-4 text-sm text-destructive">
-            <AlertCircle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl bg-error-container px-4 py-3 text-sm text-on-error-container"
+          >
+            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <p>{state.error}</p>
           </div>
         )}
 
-        <form action={formAction} className="mt-7 space-y-5">
+        <form action={formAction} className="flex flex-col gap-4">
           <PasswordField
             id="current_password"
             label="Contraseña provisoria actual"
@@ -59,20 +62,24 @@ export default function ChangePasswordPage() {
             autoComplete="new-password"
           />
 
-          <p className="rounded-xl bg-surface-subtle border border-border px-4 py-3 text-xs leading-5 text-muted-foreground">
+          <p className="rounded-xl bg-muted px-4 py-3 text-xs leading-5 text-muted-foreground">
             Usá al menos 8 caracteres, distintos a tu clave actual y a tu DNI/usuario.
           </p>
 
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary bg-gradient-to-t from-primary to-primary/90 px-4 text-sm font-semibold text-primary-foreground transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-60"
+            className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-60 dark:hover:bg-primary/90"
           >
-            {isPending ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ShieldCheck aria-hidden="true" className="size-4" />}
+            {isPending ? (
+              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <ShieldCheck aria-hidden="true" className="size-4" />
+            )}
             {isPending ? 'Guardando…' : 'Guardar y continuar'}
           </button>
         </form>
-      </section>
+      </article>
     </main>
   );
 }
@@ -84,20 +91,31 @@ interface PasswordFieldProps {
 }
 
 function PasswordField({ id, label, autoComplete }: PasswordFieldProps) {
+  const [visible, setVisible] = useState(false);
+
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="text-sm font-medium">{label}</label>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-xs font-semibold text-foreground">
+        {label}
+      </label>
       <div className="relative">
-        <KeyRound aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
           id={id}
           name={id}
-          type="password"
+          type={visible ? 'text' : 'password'}
           autoComplete={autoComplete}
           required
           minLength={id === 'current_password' ? undefined : 8}
-          className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-sm outline-none transition-colors focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20"
+          className="h-11 w-full rounded-[10px] border border-input bg-card pl-4 pr-12 text-sm text-foreground outline-none transition-colors focus-visible:border-secondary focus-visible:ring-[3px] focus-visible:ring-secondary/20"
         />
+        <button
+          type="button"
+          onClick={() => setVisible((prev) => !prev)}
+          aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {visible ? <EyeOff aria-hidden="true" className="size-[18px]" /> : <Eye aria-hidden="true" className="size-[18px]" />}
+        </button>
       </div>
     </div>
   );

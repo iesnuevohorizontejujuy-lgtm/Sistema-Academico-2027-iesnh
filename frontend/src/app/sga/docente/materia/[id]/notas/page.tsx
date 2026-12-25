@@ -210,7 +210,7 @@ export default function NotasFinalesPage({ params }: { params: Promise<{ id: str
                             <Badge variant="outline">Práctica Profesional</Badge>
                         ) : null}
                         {!hayAbiertas && nomina.length > 0 ? (
-                            <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                            <Badge variant="success">
                                 <CheckCircle2 className="mr-1 size-3" /> Planilla cerrada
                             </Badge>
                         ) : null}
@@ -246,7 +246,8 @@ export default function NotasFinalesPage({ params }: { params: Promise<{ id: str
                 )}
             </header>
 
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="overflow-hidden rounded-[20px] border border-border bg-card">
+                <div className="overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -308,6 +309,7 @@ export default function NotasFinalesPage({ params }: { params: Promise<{ id: str
                                                 min={1}
                                                 max={10}
                                                 step={0.5}
+                                                aria-label={`Nota final de ${row.apellido}, ${row.nombre}`}
                                                 disabled={soloLectura || bloqueadaPractica || local.estado === 'ausente' || local.estado === 'libre' || local.estado === 'cursando'}
                                                 value={local.nota_final}
                                                 onChange={(e) => updateRow(row.cursada_id, { nota_final: e.target.value })}
@@ -318,6 +320,7 @@ export default function NotasFinalesPage({ params }: { params: Promise<{ id: str
                                         <TableCell>
                                             <Input
                                                 type="date"
+                                                aria-label={`Fecha de nota final de ${row.apellido}, ${row.nombre}`}
                                                 disabled={soloLectura}
                                                 value={local.fecha_nota_final}
                                                 onChange={(e) => updateRow(row.cursada_id, { fecha_nota_final: e.target.value })}
@@ -328,7 +331,7 @@ export default function NotasFinalesPage({ params }: { params: Promise<{ id: str
                                             {row.cerrada ? (
                                                 <Badge variant="secondary">Cerrada</Badge>
                                             ) : bloqueadaPractica ? (
-                                                <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                                <Badge variant="warning">
                                                     <AlertTriangle className="mr-1 size-3" /> Práctica impaga
                                                 </Badge>
                                             ) : (
@@ -341,6 +344,7 @@ export default function NotasFinalesPage({ params }: { params: Promise<{ id: str
                         )}
                     </TableBody>
                 </Table>
+                </div>
             </div>
 
             <AlertDialog open={confirmCerrar} onOpenChange={setConfirmCerrar}>

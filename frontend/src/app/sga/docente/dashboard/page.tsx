@@ -42,7 +42,7 @@ export default async function DashboardDocente() {
         <div className="space-y-8 pb-10 pt-2">
             <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold leading-8 tracking-tight text-foreground">
+                    <h1 className="font-display text-[26px] leading-8 text-foreground md:text-[28px]">
                         Hola, {greeting}
                     </h1>
                     <p className="text-muted-foreground text-sm mt-1">
@@ -52,10 +52,10 @@ export default async function DashboardDocente() {
 
                 {cursos.length > 0 && (
                     <div className="sm:ml-auto flex items-center gap-2 self-start sm:self-auto shrink-0">
-                        <div className="flex items-center gap-1.5 bg-surface-subtle text-muted-foreground border border-border px-3 py-1.5 rounded-full text-xs font-medium">
+                        <div className="flex items-center gap-1.5 bg-muted text-muted-foreground border border-border px-3 py-1.5 rounded-full font-mono text-xs font-medium">
                             Ciclo {cicloLectivo}
                         </div>
-                        <div className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-semibold">
+                        <div className="flex items-center gap-1.5 bg-secondary-container/20 text-secondary px-3 py-1.5 rounded-full text-xs font-semibold">
                             <BarChart2 size={14} />
                             {cursos.length} {cursos.length === 1 ? 'comisión' : 'comisiones'}
                         </div>
@@ -69,7 +69,7 @@ export default async function DashboardDocente() {
 
             <section>
                 <div className="flex items-center gap-2 mb-4">
-                    <h2 className="text-base font-semibold text-foreground">Mis comisiones asignadas</h2>
+                    <h2 className="font-display text-lg text-foreground">Mis comisiones asignadas</h2>
                 </div>
                 <MateriasGrid materiasAgrupadas={materiasAgrupadas} />
             </section>

@@ -75,8 +75,19 @@ export interface InscripcionMateria {
     es_recursada?: boolean;
     ciclo_lectivo?: number;
     clase?: {
-        materia?: { id?: number; nombre?: string; anio?: number };
-        curso?: { nombre?: string; turno?: string | null };
+        materia?: {
+            id?: number;
+            codigo?: string | null;
+            nombre?: string;
+            anio?: number;
+            regimen?: string | null;
+            regimen_aprobacion?: string | null;
+        };
+        curso?: {
+            nombre?: string;
+            turno?: string | null;
+            modulo?: { nombre?: string | null } | null;
+        };
     };
 }
 

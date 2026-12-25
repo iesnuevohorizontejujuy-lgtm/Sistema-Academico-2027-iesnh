@@ -22,12 +22,21 @@ export default async function SgaLayout({ children }: SgaLayoutProps) {
   }
 
   let studentStatus = 'activo';
+  let fullName: string | undefined;
+  let careerName: string | undefined;
+  let dni: string | undefined;
+  let email: string | undefined;
+
   try {
     const profile = normalizeStudentProfile(
       await apiJson('/alumno/perfil', { cache: 'no-store' }),
     );
     const status = profile.estado ?? profile.alumno?.estado;
     if (typeof status === 'string' && status.trim()) studentStatus = status.trim().toLowerCase();
+    fullName = profile.nombre_completo;
+    careerName = profile.carreras?.[0]?.nombre;
+    dni = profile.dni;
+    email = profile.email;
   } catch (error) {
     console.error('Error fetching student profile:', error);
   }
@@ -36,6 +45,10 @@ export default async function SgaLayout({ children }: SgaLayoutProps) {
     <>
       <SgaShell
         userName={session.userName}
+        fullName={fullName}
+        careerName={careerName}
+        dni={dni}
+        email={email}
         role={session.role}
         academicYear={new Date().getFullYear()}
         studentStatus={studentStatus}

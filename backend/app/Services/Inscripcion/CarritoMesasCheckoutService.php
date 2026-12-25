@@ -49,9 +49,52 @@ class CarritoMesasCheckoutService
             $idsOrdenados = array_values(array_unique(array_map('intval', $mesaExamenIds)));
             sort($idsOrdenados);
 
-            if (count($idsOrdenados) > $convocatoria->max_materias_por_ficha) {
+            $fingerprint = hash('sha256', (string) json_encode([
+                'alumno_id' => $alumnoLocked->id,
+                'convocatoria_id' => $convocatoria->id,
+                'carrera_id' => $carreraId,
+                'mesa_examen_ids' => $idsOrdenados,
+            ]));
+
+            $fichaExistente = FichaPermisoExamen::query()
+                ->whereBelongsTo($alumnoLocked)
+                ->where('convocatoria_id', $convocatoria->id)
+                ->where('request_fingerprint', $fingerprint)
+                ->whereIn('status', ['payment_pending', 'pending', 'in_process', 'approved'])
+                ->latest('id')
+                ->first();
+
+            if ($fichaExistente !== null) {
+                if ($fichaExistente->status === 'approved') {
+                    return [
+                        'status' => 'approved',
+                        'already_paid' => true,
+                        'public_token' => $fichaExistente->public_token,
+                        'monto' => (float) $fichaExistente->monto,
+                        'checkout_url' => null,
+                        'ficha' => $fichaExistente->load('items.materia', 'items.mesaExamen'),
+                    ];
+                }
+
+                if ($fichaExistente->checkout_url !== null) {
+                    return [
+                        'status' => $fichaExistente->status,
+                        'already_paid' => false,
+                        'public_token' => $fichaExistente->public_token,
+                        'monto' => (float) $fichaExistente->monto,
+                        'checkout_url' => $fichaExistente->checkout_url,
+                        'ficha' => $fichaExistente->load('items.materia', 'items.mesaExamen'),
+                    ];
+                }
+            }
+
+            $yaInscriptasEnConvocatoria = (int) ($disponibilidad['convocatoria']['inscriptas_en_convocatoria'] ?? 0);
+
+            if (count($idsOrdenados) > $convocatoria->max_materias_por_ficha || ($yaInscriptasEnConvocatoria + count($idsOrdenados)) > $convocatoria->max_materias_por_ficha) {
+                $disponibleRestante = max(0, $convocatoria->max_materias_por_ficha - $yaInscriptasEnConvocatoria);
+
                 throw ValidationException::withMessages([
-                    'mesa_examen_ids' => ["El máximo permitido por ficha es {$convocatoria->max_materias_por_ficha} mesas."],
+                    'mesa_examen_ids' => ["El máximo permitido en esta convocatoria es {$convocatoria->max_materias_por_ficha} materias (podés sumar hasta {$disponibleRestante} más)."],
                 ]);
             }
 
@@ -108,33 +151,6 @@ class CarritoMesasCheckoutService
                         'mesa_examen_ids' => ['Ya posees una inscripción o permiso activo para esa materia en esta convocatoria.'],
                     ]);
                 }
-            }
-
-            $fingerprint = hash('sha256', (string) json_encode([
-                'alumno_id' => $alumnoLocked->id,
-                'convocatoria_id' => $convocatoria->id,
-                'carrera_id' => $carreraId,
-                'mesa_examen_ids' => $idsOrdenados,
-            ]));
-
-            $fichaReutilizable = FichaPermisoExamen::query()
-                ->whereBelongsTo($alumnoLocked)
-                ->where('convocatoria_id', $convocatoria->id)
-                ->where('request_fingerprint', $fingerprint)
-                ->whereIn('status', ['payment_pending', 'pending', 'in_process'])
-                ->whereNotNull('checkout_url')
-                ->latest('id')
-                ->first();
-
-            if ($fichaReutilizable !== null) {
-                return [
-                    'status' => $fichaReutilizable->status,
-                    'already_paid' => false,
-                    'public_token' => $fichaReutilizable->public_token,
-                    'monto' => (float) $fichaReutilizable->monto,
-                    'checkout_url' => $fichaReutilizable->checkout_url,
-                    'ficha' => $fichaReutilizable->load('items.materia', 'items.mesaExamen'),
-                ];
             }
 
             $llamadosUnicos = array_values(array_unique(array_column($itemsSeleccionados, 'llamado_label')));

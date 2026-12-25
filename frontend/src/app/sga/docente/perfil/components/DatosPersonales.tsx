@@ -127,7 +127,7 @@ export function DatosPersonalesForm({ data, docente = {}, userName }: {
                         Por seguridad, los datos personales se pueden cambiar cada 21 días.
                     </p>
                     {proximaEdicionDatosPersonales && !puedeEditarDatosPersonales ? (
-                        <div className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-50/80 p-3.5 text-xs leading-5 text-amber-900 dark:border-amber-300/30 dark:bg-amber-500/10 dark:text-amber-200">
+                        <div className="mt-4 rounded-2xl border border-warning/30 bg-warning-container/70 p-3.5 text-xs leading-5 text-on-warning-container">
                             Vas a poder volver a modificar tus datos personales desde el{' '}
                             <strong className="font-semibold">
                                 {new Date(`${proximaEdicionDatosPersonales}T00:00:00`).toLocaleDateString('es-AR')}
@@ -244,7 +244,7 @@ export function DatosPersonalesForm({ data, docente = {}, userName }: {
             <AlertDialog open={mostrarAlerta} onOpenChange={setMostrarAlerta}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                        <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-warning-container text-on-warning-container">
                             <AlertTriangle size={18} />
                         </div>
                         <AlertDialogTitle>Confirmar guardado de datos personales</AlertDialogTitle>

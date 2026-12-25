@@ -35,12 +35,12 @@ export function CalendarioSemanal({ horarios = {} }: { horarios?: HorariosSemana
                 const clases = obtenerClasesPorDia(horarios, dia);
 
                 return (
-                    <section key={dia} aria-labelledby={`dia-${dia}`} className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface-subtle">
+                    <section key={dia} aria-labelledby={`dia-${dia}`} className="min-w-0 overflow-hidden rounded-[16px] border border-border bg-muted/60">
                         <div className="flex items-center justify-between border-b border-border bg-card px-3 py-2.5">
-                            <h3 id={`dia-${dia}`} className="text-xs font-semibold uppercase tracking-[0.08em] text-foreground">
+                            <h3 id={`dia-${dia}`} className="text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
                                 {dia}
                             </h3>
-                            <span className="text-[11px] tabular-nums text-muted-foreground">{clases.length}</span>
+                            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{clases.length}</span>
                         </div>
 
                         <div className="space-y-2 p-2 md:min-h-44">
@@ -54,15 +54,15 @@ export function CalendarioSemanal({ horarios = {} }: { horarios?: HorariosSemana
                                     ) : null}
                                     <dl className="mt-3 space-y-1.5 text-xs text-muted-foreground">
                                         <div className="flex items-center gap-2">
-                                            <Clock3 className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                                            <Clock3 className="size-3.5 shrink-0 text-secondary" aria-hidden="true" />
                                             <dt className="sr-only">Horario</dt>
-                                            <dd className="tabular-nums">
+                                            <dd className="font-mono tabular-nums">
                                                 {formatTime(clase.hora_inicio)}–{formatTime(clase.hora_fin)}
                                             </dd>
                                         </div>
                                         {clase.aula ? (
                                             <div className="flex min-w-0 items-center gap-2">
-                                                <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                                                <MapPin className="size-3.5 shrink-0 text-secondary" aria-hidden="true" />
                                                 <dt className="sr-only">Aula</dt>
                                                 <dd className="truncate">{clase.aula}</dd>
                                             </div>

@@ -37,11 +37,15 @@ test('inicia sesión y muestra mesas disponibles e inscripciones existentes @cri
   await expect(page.getByRole('heading', { name: 'Mesas de examen' })).toBeVisible();
   const algebra = page.getByRole('article').filter({ hasText: 'Álgebra Aplicada' });
   await expect(algebra).toBeVisible();
-  await algebra.getByRole('button', { name: 'Solicitar inscripción' }).click();
-  await expect(page.getByRole('alertdialog', { name: 'Confirmar inscripción a mesa' })).toContainText(
+  await algebra.getByRole('button', { name: 'Ver detalle' }).click();
+  await expect(page.getByRole('alertdialog', { name: 'Detalle de mesa de examen' })).toContainText(
     'Mercado Pago',
   );
   await page.getByRole('button', { name: 'Volver' }).click();
+  await algebra.getByRole('button', { name: 'Inscribirme' }).click();
+  await expect(page.getByRole('complementary', { name: 'Mi inscripción a mesas' })).toContainText(
+    'Álgebra Aplicada',
+  );
 
   await openMyExamEnrollments(page);
   await expect(page.getByRole('cell', { name: 'Física General' })).toBeVisible();
@@ -85,9 +89,12 @@ test('inscribe una materia elegible y actualiza la cursada @critical', async ({ 
   await page.getByRole('button', { name: 'Confirmar inscripción' }).click();
 
   await expect(page.getByText('Inscripción registrada correctamente.')).toBeVisible();
+  await expect(disponibles.getByRole('heading', { name: 'Programación Aplicada' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: /Materias inscriptas/ }).first().click();
+  await expect(page).toHaveURL(/\/sga\/materias\/inscriptas/);
   const cursadas = page.getByRole('region', { name: 'Cursadas registradas' });
   await expect(cursadas.getByRole('heading', { name: 'Programación Aplicada' })).toBeVisible();
-  await expect(disponibles.getByRole('heading', { name: 'Programación Aplicada' })).toHaveCount(0);
 });
 
 test('permite solicitar un trámite BEGU desde el portal @critical', async ({ page }) => {
@@ -97,11 +104,8 @@ test('permite solicitar un trámite BEGU desde el portal @critical', async ({ pa
   await expect(page.getByRole('heading', { name: 'Trámites y Beneficios Académicos' })).toBeVisible();
   const beguCard = page.getByRole('article').filter({ hasText: 'BEGU' }).first();
   await expect(beguCard).toBeVisible();
-  await beguCard.getByRole('button', { name: 'Solicitar trámite' }).click();
-
-  await page.getByLabel('Línea / Empresa de transporte').fill('Santa Ana Línea 7');
-  await page.getByLabel('Tramo / Recorrido').fill('Centro - Alto Comedero');
-  await page.getByRole('button', { name: 'Confirmar solicitud' }).click();
+  await beguCard.getByRole('checkbox', { name: /Inscribirme al beneficio BEGU/i }).check();
+  await beguCard.getByRole('button', { name: 'Confirmar inscripción' }).click();
 
   await expect(page.getByRole('region', { name: 'Mis solicitudes' })).toContainText('Boleto Estudiantil');
 });

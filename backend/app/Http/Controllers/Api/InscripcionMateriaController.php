@@ -132,7 +132,7 @@ class InscripcionMateriaController extends Controller
 
         return response($pdfContent, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=\"comprobante-materias-{$orden->public_token}.pdf\"",
+            'Content-Disposition' => "attachment; filename=\"FichaInscripcionMaterias_{$alumno->dni}_{$orden->public_token}.pdf\"",
         ]);
     }
 }

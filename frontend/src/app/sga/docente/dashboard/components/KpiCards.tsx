@@ -29,15 +29,15 @@ const statConfigs: Array<{
         key: 'pendientesCierre',
         label: 'Cursadas por Cerrar',
         icon: Clock3,
-        colorClass: 'text-amber-600',
-        bgClass: 'bg-amber-500/10',
+        colorClass: 'text-warning',
+        bgClass: 'bg-warning-container/70',
     },
     {
         key: 'mesasAbiertas',
         label: 'Mesas Abiertas',
         icon: FileText,
-        colorClass: 'text-emerald-600',
-        bgClass: 'bg-emerald-500/10',
+        colorClass: 'text-success',
+        bgClass: 'bg-success-container/70',
     },
 ];
 
@@ -47,18 +47,18 @@ export function KpiCards({ stats }: { stats: DashboardKpis }) {
             {statConfigs.map(({ key, label, icon: Icon, colorClass, bgClass }) => (
                 <div
                     key={key}
-                    className="bg-card border border-border rounded-2xl p-5 flex items-center gap-4 hover:border-primary/30 transition-colors"
+                    className="bg-card border border-border rounded-[20px] p-5 flex items-center justify-between gap-4 shadow-2xs hover:border-border-strong transition-colors"
                 >
-                    <div className={`${bgClass} ${colorClass} p-3 rounded-xl shrink-0`}>
-                        <Icon size={20} strokeWidth={1.8} />
-                    </div>
                     <div className="min-w-0">
                         <p className="text-xs text-muted-foreground font-medium leading-tight truncate">
                             {label}
                         </p>
-                        <p className={`text-2xl md:text-3xl font-bold ${colorClass} leading-none mt-1 tabular-nums`}>
+                        <p className={`text-2xl font-mono ${colorClass} leading-7 mt-1 tabular-nums`}>
                             {stats[key] ?? 0}
                         </p>
+                    </div>
+                    <div className={`${bgClass} ${colorClass} size-10 rounded-full flex items-center justify-center shrink-0`}>
+                        <Icon size={20} strokeWidth={1.8} />
                     </div>
                 </div>
             ))}

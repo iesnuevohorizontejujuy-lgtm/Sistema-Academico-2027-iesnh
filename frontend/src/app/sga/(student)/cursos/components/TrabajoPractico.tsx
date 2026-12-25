@@ -4,16 +4,16 @@ import type { TrabajoPracticoAgenda } from '../types';
 
 export function TrabajoPracticoCard({ tps = [] }: { tps?: TrabajoPracticoAgenda[] }) {
     return (
-        <section aria-labelledby="actividades-practicas" className="overflow-hidden rounded-2xl border border-border bg-card">
+        <section aria-labelledby="actividades-practicas" className="overflow-hidden rounded-[20px] border border-border bg-card shadow-2xs">
             <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
                 <div>
-                    <h2 id="actividades-practicas" className="flex items-center gap-2 text-base font-semibold text-foreground">
-                        <ClipboardList className="size-4 text-primary" aria-hidden="true" />
+                    <h2 id="actividades-practicas" className="flex items-center gap-2 font-display text-lg text-foreground">
+                        <ClipboardList className="size-4 text-secondary" aria-hidden="true" />
                         Actividades prácticas
                     </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Trabajos asociados a las materias del curso.</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">Trabajos asociados a las materias del curso.</p>
                 </div>
-                <Badge variant="secondary" className="tabular-nums">{tps.length}</Badge>
+                <Badge variant="default" className="font-mono tabular-nums">{tps.length}</Badge>
             </div>
 
             <div className="p-4 sm:p-5">
@@ -36,7 +36,7 @@ export function TrabajoPracticoCard({ tps = [] }: { tps?: TrabajoPracticoAgenda[
                     </div>
                 ) : (
                     <div className="flex flex-col items-center px-5 py-10 text-center">
-                        <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-success-container text-on-success-container">
                             <CheckCircle2 className="size-5" aria-hidden="true" />
                         </span>
                         <h3 className="font-semibold text-foreground">No hay actividades publicadas</h3>

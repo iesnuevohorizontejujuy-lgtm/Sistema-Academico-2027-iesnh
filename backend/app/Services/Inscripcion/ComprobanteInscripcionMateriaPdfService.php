@@ -16,11 +16,17 @@ class ComprobanteInscripcionMateriaPdfService
             'periodoInscripcion',
             'items.materia',
             'items.clase.curso',
-            'items.clase.horarios',
         ]);
+
+        $paginas = $orden->items->values()->chunk(8);
+
+        if ($paginas->isEmpty()) {
+            $paginas = collect([collect()]);
+        }
 
         return Pdf::loadView('pdf.comprobante-inscripcion-materias', [
             'orden' => $orden,
-        ])->setPaper('a4', 'portrait')->output();
+            'paginas' => $paginas,
+        ])->setPaper('a4', 'landscape')->output();
     }
 }

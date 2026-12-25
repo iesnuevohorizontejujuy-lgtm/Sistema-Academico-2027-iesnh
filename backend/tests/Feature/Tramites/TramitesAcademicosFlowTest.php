@@ -333,3 +333,27 @@ it('procesa trámites arancelados con Checkout Pro y webhook HMAC idempotente', 
         ->and($tramite->pago_status)->toBe('approved')
         ->and($tramite->payment_id)->toBe('pay-ok');
 });
+
+it('permite inscribirse a BEGU/BEGUP solo tildando sin formulario extra y registra al alumno en la nómina', function (): void {
+    $carrera = Carrera::query()->where('odij_id', 23)->firstOrFail();
+    [$user, $alumno] = crearAlumnoEnCarrera($carrera);
+
+    Sanctum::actingAs($user);
+
+    $this->postJson('/api/alumno/tramites', [
+        'codigo' => 'begu',
+        'carrera_id' => $carrera->id,
+    ])
+        ->assertCreated()
+        ->assertJsonPath('data.estado', EstadoTramiteAcademico::Solicitado->value)
+        ->assertJsonPath('data.datos_solicitud.dni', $alumno->dni);
+
+    // Evita doble inscripción activa al mismo beneficio
+    $this->postJson('/api/alumno/tramites', [
+        'codigo' => 'begu',
+        'carrera_id' => $carrera->id,
+    ])->assertUnprocessable();
+
+    $export = new TramitesBeguExport('begu');
+    expect($export->collection())->toHaveCount(1);
+});
