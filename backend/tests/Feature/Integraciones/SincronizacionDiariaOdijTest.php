@@ -1,16 +1,19 @@
 <?php
 
 use App\Actions\Integraciones\ProgramarSincronizacionOdijAction;
+use App\Actions\Integraciones\ReintentarSincronizacionAutomaticaAction;
 use App\Jobs\SincronizarAlumnosOdijJob;
 use App\Models\Alumno;
 use App\Models\Curso;
 use App\Models\OdijSincronizacion;
+use App\Models\User;
 use App\Services\External\OdijActualizarPagosService;
 use App\Services\External\OdijAlumnoImportService;
 use App\Services\External\OdijRecuperacionInscripcionesService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function (): void {
     config()->set('services.asocodij.base_url', 'https://odij.test/api/v1');
@@ -96,4 +99,24 @@ it('conserva la fecha pendiente cuando una inscripción requiere revisión', fun
     expect($registro->fresh()->estado)->toBe('requiere_revision')
         ->and(DB::table('odij_recuperacion_inscripciones')->where('id', 1)->value('proxima_fecha'))->toBe('2026-12-22')
         ->and(Alumno::query()->count())->toBe(0);
+});
+
+it('reintenta una sincronización fallida conservando la fecha y evitando duplicados', function (): void {
+    app(OdijRecuperacionInscripcionesService::class)->inicializar('2026-12-25');
+    $usuario = User::factory()->create();
+    $original = OdijSincronizacion::query()->create([
+        'origen' => 'api_odij', 'tipo_operacion' => 'automatica_diaria', 'estado' => 'fallido',
+        'filtros' => ['fecha_inscripcion_a_importar' => '2026-12-25'],
+    ]);
+    $accion = app(ReintentarSincronizacionAutomaticaAction::class);
+    $programar = app(ProgramarSincronizacionOdijAction::class);
+    $nueva = $accion->handle($original, $usuario, $programar);
+
+    expect($nueva->estado)->toBe('pendiente')
+        ->and($nueva->filtros['fecha_inscripcion_a_importar'])->toBe('2026-12-25')
+        ->and($nueva->filtros['reintento_de_id'])->toBe($original->id)
+        ->and($original->fresh()->estado)->toBe('fallido');
+
+    expect(fn () => $accion->handle($original, $usuario, $programar))->toThrow(ValidationException::class);
+    expect(OdijSincronizacion::query()->count())->toBe(2);
 });

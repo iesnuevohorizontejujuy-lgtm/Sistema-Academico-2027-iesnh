@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Actions\Integraciones\ProgramarSincronizacionOdijAction;
+use App\Actions\Integraciones\ReintentarSincronizacionAutomaticaAction;
 use App\Models\OdijSincronizacion;
 use App\Models\User;
 use BackedEnum;
@@ -20,6 +21,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 class MonitorSincronizacionOdij extends Page implements HasTable
@@ -207,6 +209,33 @@ class MonitorSincronizacionOdij extends Page implements HasTable
                     ->dateTime('d/m/Y H:i'),
             ])
             ->recordActions([
+                Action::make('reintentarSincronizacion')
+                    ->label('Reintentar')
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->color('warning')
+                    ->visible(fn (OdijSincronizacion $record): bool => in_array($record->tipo_operacion, ['automatica_diaria', 'automatica_inscripciones'], true)
+                        && in_array($record->estado, ['fallido', 'requiere_revision'], true))
+                    ->authorize(fn (): bool => Auth::user()?->can('integraciones.odij.sync') ?? false)
+                    ->requiresConfirmation()
+                    ->modalHeading('Reintentar sincronización automática')
+                    ->modalDescription('Se creará una nueva ejecución desde la primera página. El historial anterior se conservará.')
+                    ->action(function (OdijSincronizacion $record, ReintentarSincronizacionAutomaticaAction $reintentar, ProgramarSincronizacionOdijAction $programar): void {
+                        abort_unless(Auth::user()?->can('integraciones.odij.sync'), 403);
+
+                        try {
+                            $nueva = $reintentar->handle($record, Auth::user(), $programar);
+                        } catch (ValidationException $exception) {
+                            Notification::make()
+                                ->title('No se pudo iniciar el reintento')
+                                ->body(collect($exception->errors())->flatten()->first())
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
+
+                        Notification::make()->title("Reintento #{$nueva->id} encolado")->success()->send();
+                    }),
                 Action::make('verEventos')
                     ->label('Ver eventos')
                     ->icon(Heroicon::OutlinedDocumentText)
