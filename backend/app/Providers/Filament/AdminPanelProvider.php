@@ -2,7 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Resources\Alumnos\Pages\EditAlumno;
 use App\Filament\Resources\Alumnos\Pages\ListAlumnos;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -50,10 +49,14 @@ class AdminPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::STYLES_AFTER,
-                fn (array $scopes): View => view('filament.alumnos-estilos', [
-                    'animarNotificaciones' => in_array(ListAlumnos::class, $scopes, true),
+                fn (): View => view('filament.recursos-espaciado'),
+            )
+            ->renderHook(
+                PanelsRenderHook::STYLES_AFTER,
+                fn (): View => view('filament.alumnos-estilos', [
+                    'animarNotificaciones' => true,
                 ]),
-                scopes: [ListAlumnos::class, EditAlumno::class],
+                scopes: [ListAlumnos::class],
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

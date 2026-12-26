@@ -21,6 +21,7 @@ class MesaExamenForm
         return $schema
             ->components([
                 Section::make('Mesa de Examen')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('convocatoria_id')
@@ -80,6 +81,7 @@ class MesaExamenForm
                             ->default('abierta'),
                     ]),
                 Section::make('Tribunal Examinador')
+                    ->columnSpanFull()
                     ->columns(3)
                     ->schema([
                         Select::make('presidente_id')

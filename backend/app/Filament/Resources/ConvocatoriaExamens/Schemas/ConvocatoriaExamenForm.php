@@ -17,6 +17,7 @@ class ConvocatoriaExamenForm
         return $schema
             ->components([
                 Section::make('Configuración de Convocatoria')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('nombre')

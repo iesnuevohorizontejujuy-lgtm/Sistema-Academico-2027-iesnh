@@ -20,6 +20,7 @@ class MateriaForm
         return $schema
             ->components([
                 Section::make('Ubicación Curricular')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('carrera_id')
@@ -53,6 +54,7 @@ class MateriaForm
                             }),
                     ]),
                 Section::make('Definición de la Materia')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('nombre')

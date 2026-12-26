@@ -60,8 +60,8 @@ class AlumnoResource extends Resource
     public static function getRelations(): array
     {
         return [
-            DocumentosRelationManager::class,
             AlumnoCursosRelationManager::class,
+            DocumentosRelationManager::class,
             HistoriaAcademicaRelationManager::class,
             AnaliticoRelationManager::class,
         ];

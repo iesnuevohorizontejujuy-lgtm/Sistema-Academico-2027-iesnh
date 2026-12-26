@@ -20,6 +20,7 @@ class OdijCarreraEquivalenciaForm
         return $schema
             ->components([
                 Section::make('Mapeo de Carrera y Plan ODIJ')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('carrera_id')

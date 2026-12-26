@@ -1,32 +1,3 @@
-<style>
-    #fi-main-content {
-        --margen-alumnos: -0.5rem;
-    }
-
-    #fi-main-content .fi-resource-list-records-page .fi-ta-ctn,
-    #fi-main-content .fi-resource-edit-record-page .fi-page-content {
-        margin-inline: var(--margen-alumnos);
-    }
-
-    @media (min-width: 48rem) {
-        #fi-main-content {
-            --margen-alumnos: -0.75rem;
-        }
-    }
-
-    @media (min-width: 64rem) {
-        #fi-main-content {
-            --margen-alumnos: -1rem;
-        }
-    }
-
-    @media (min-width: 96rem) {
-        #fi-main-content {
-            max-width: calc((100% + var(--container-7xl, 80rem)) / 2);
-        }
-    }
-</style>
-
 @if ($animarNotificaciones)
 <style>
     @layer base {

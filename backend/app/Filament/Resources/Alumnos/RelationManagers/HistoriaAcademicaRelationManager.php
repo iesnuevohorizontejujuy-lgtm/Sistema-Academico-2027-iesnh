@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Alumnos\RelationManagers;
 
+use App\Filament\Resources\Cursadas\Tables\CursadasTable;
+use App\Models\Alumno;
 use App\Models\AlumnoCarrera;
 use App\Models\Clase;
 use App\Models\Cursada;
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class HistoriaAcademicaRelationManager extends RelationManager
@@ -63,6 +66,14 @@ class HistoriaAcademicaRelationManager extends RelationManager
                             ->required()
                             ->searchable()
                             ->live()
+                            ->default(function (): ?int {
+                                $periodos = PeriodoInscripcionMateria::query()
+                                    ->where('activo', true)
+                                    ->limit(2)
+                                    ->pluck('id');
+
+                                return $periodos->count() === 1 ? (int) $periodos->first() : null;
+                            })
                             ->afterStateUpdated(fn (Set $set) => $set('clase_ids', []))
                             ->options(fn (): array => PeriodoInscripcionMateria::query()
                                 ->orderByDesc('ciclo_lectivo')
@@ -75,7 +86,7 @@ class HistoriaAcademicaRelationManager extends RelationManager
                             ->multiple()
                             ->required()
                             ->searchable()
-                            ->helperText('Seleccione primero la carrera y el período. Se muestran las comisiones activas del ciclo lectivo correspondiente.')
+                            ->helperText('Se muestran las comisiones activas del ciclo, excluyendo las materias que el alumno ya está cursando.')
                             ->options(function (Get $get): array {
                                 $periodo = PeriodoInscripcionMateria::query()->find($get('periodo_inscripcion_id'));
 
@@ -83,11 +94,7 @@ class HistoriaAcademicaRelationManager extends RelationManager
                                     return [];
                                 }
 
-                                return Clase::query()
-                                    ->where('activa', true)
-                                    ->whereHas('curso', fn (Builder $query): Builder => $query
-                                        ->where('carrera_id', $get('carrera_id'))
-                                        ->where('ciclo_lectivo', $periodo->ciclo_lectivo))
+                                return $this->clasesDisponibles((int) $get('carrera_id'), $periodo)
                                     ->with(['materia', 'curso'])
                                     ->get()
                                     ->mapWithKeys(fn (Clase $clase): array => [$clase->id => "{$clase->materia->nombre} - {$clase->curso->nombre}"])
@@ -95,6 +102,7 @@ class HistoriaAcademicaRelationManager extends RelationManager
                             }),
                         Textarea::make('motivo')
                             ->label('Motivo del alta administrativa')
+                            ->default('Inscripción presencial a materias gestionada por administración.')
                             ->required()
                             ->maxLength(500),
                     ])
@@ -104,36 +112,29 @@ class HistoriaAcademicaRelationManager extends RelationManager
 
                         $periodo = PeriodoInscripcionMateria::query()->findOrFail($data['periodo_inscripcion_id']);
                         $ids = collect($data['clase_ids'])->map(fn ($id): int => (int) $id)->unique()->values();
-                        $clases = Clase::query()
-                            ->whereIn('id', $ids)
-                            ->where('activa', true)
-                            ->whereHas('curso', fn (Builder $query): Builder => $query
-                                ->where('carrera_id', $data['carrera_id'])
-                                ->where('ciclo_lectivo', $periodo->ciclo_lectivo))
-                            ->get();
+                        $orden = DB::transaction(function () use ($checkoutService, $data, $ids, $periodo) {
+                            $alumno = Alumno::query()->lockForUpdate()->findOrFail($this->getOwnerRecord()->getKey());
+                            $clases = $this->clasesDisponibles((int) $data['carrera_id'], $periodo)
+                                ->whereIn('id', $ids)
+                                ->get();
 
-                        if ($ids->isEmpty() || $clases->count() !== $ids->count() || $clases->pluck('materia_id')->unique()->count() !== $clases->count()) {
-                            throw ValidationException::withMessages(['clase_ids' => 'Seleccione comisiones válidas y una sola comisión por materia.']);
-                        }
+                            if ($ids->isEmpty() || $clases->count() !== $ids->count()) {
+                                throw ValidationException::withMessages(['clase_ids' => 'Una o más materias ya están inscriptas o no están disponibles para este ciclo.']);
+                            }
 
-                        $yaInscripto = Cursada::query()
-                            ->where('alumno_id', $this->getOwnerRecord()->getKey())
-                            ->where('ciclo_lectivo', $periodo->ciclo_lectivo)
-                            ->whereIn('clase_id', $ids)
-                            ->exists();
+                            if ($clases->pluck('materia_id')->unique()->count() !== $clases->count()) {
+                                throw ValidationException::withMessages(['clase_ids' => 'Seleccione una sola comisión por materia.']);
+                            }
 
-                        if ($yaInscripto) {
-                            throw ValidationException::withMessages(['clase_ids' => 'El alumno ya tiene una cursada registrada en alguna de las comisiones seleccionadas para este ciclo.']);
-                        }
-
-                        $orden = $checkoutService->altaAdministrativa(
-                            alumno: $this->getOwnerRecord(),
-                            carreraId: (int) $data['carrera_id'],
-                            periodo: $periodo,
-                            items: $clases->map(fn (Clase $clase): array => ['materia_id' => $clase->materia_id, 'clase_id' => $clase->id])->all(),
-                            actor: Auth::user(),
-                            motivo: $data['motivo'],
-                        );
+                            return $checkoutService->altaAdministrativa(
+                                alumno: $alumno,
+                                carreraId: (int) $data['carrera_id'],
+                                periodo: $periodo,
+                                items: $clases->map(fn (Clase $clase): array => ['materia_id' => $clase->materia_id, 'clase_id' => $clase->id])->all(),
+                                actor: Auth::user(),
+                                motivo: $data['motivo'],
+                            );
+                        });
 
                         Notification::make()->title("Inscripción administrativa #{$orden->id} registrada")->success()->send();
                     }),
@@ -150,8 +151,34 @@ class HistoriaAcademicaRelationManager extends RelationManager
                 TextColumn::make('vencimiento_regularidad')->label('Vencimiento regularidad')->date('d/m/Y')->placeholder('-'),
                 TextColumn::make('cerrada_at')->label('Cierre')->dateTime('d/m/Y H:i')->placeholder('Abierta'),
             ])
+            ->recordActions([CursadasTable::rectificarCursadaAction()])
+            ->recordAction(fn (Cursada $record): ?string => Auth::user()?->can('update', $record) ? 'rectificarCursada' : null)
+            ->recordClasses(fn (Cursada $record): ?string => Auth::user()?->can('update', $record) ? 'historia-academica-editable' : null)
             ->defaultSort('ciclo_lectivo', 'desc')
             ->emptyStateHeading('Este alumno todavía no tiene cursadas registradas');
+    }
+
+    private function clasesDisponibles(int $carreraId, PeriodoInscripcionMateria $periodo): Builder
+    {
+        $alumnoId = $this->getOwnerRecord()->getKey();
+        $ciclo = $periodo->ciclo_lectivo;
+
+        $materiasEnCurso = Clase::query()
+            ->select('materia_id')
+            ->whereHas('cursadas', fn (Builder $query): Builder => $query
+                ->where('alumno_id', $alumnoId)
+                ->where('ciclo_lectivo', $ciclo)
+                ->where('estado', 'cursando'));
+
+        return Clase::query()
+            ->where('activa', true)
+            ->whereHas('curso', fn (Builder $query): Builder => $query
+                ->where('carrera_id', $carreraId)
+                ->where('ciclo_lectivo', $ciclo))
+            ->whereDoesntHave('cursadas', fn (Builder $query): Builder => $query
+                ->where('alumno_id', $alumnoId)
+                ->where('ciclo_lectivo', $ciclo))
+            ->whereNotIn('materia_id', $materiasEnCurso);
     }
 
     private function carrerasDisponibles(): array

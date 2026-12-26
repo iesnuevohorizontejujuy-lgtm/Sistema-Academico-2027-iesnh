@@ -27,6 +27,7 @@ class CursosTable
                     ->sortable(),
                 TextColumn::make('ciclo_lectivo')
                     ->label('Ciclo')
+                    ->searchable()
                     ->sortable(),
                 TextColumn::make('nombre')
                     ->label('División')

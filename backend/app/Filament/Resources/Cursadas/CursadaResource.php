@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Cursadas;
 
 use App\Filament\Resources\Cursadas\Pages\ListCursadas;
+use App\Filament\Resources\Cursadas\Pages\NominaComision;
 use App\Filament\Resources\Cursadas\Schemas\CursadaForm;
 use App\Filament\Resources\Cursadas\Tables\CursadasTable;
 use App\Models\Cursada;
@@ -53,6 +54,7 @@ class CursadaResource extends Resource
     {
         return [
             'index' => ListCursadas::route('/'),
+            'nomina' => NominaComision::route('/comisiones/{comision}'),
         ];
     }
 }

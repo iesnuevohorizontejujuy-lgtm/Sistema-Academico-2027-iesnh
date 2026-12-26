@@ -14,6 +14,7 @@ class DocenteForm
         return $schema
             ->components([
                 Section::make('Datos del Docente')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('dni')

@@ -46,57 +46,66 @@ class CursadasTable
                     ->placeholder('Abierta'),
             ])
             ->recordActions([
-                Action::make('rectificarCursada')
-                    ->label('Rectificar')
-                    ->icon(Heroicon::OutlinedPencilSquare)
-                    ->authorize(fn (Cursada $record): bool => Auth::user()?->can('update', $record) ?? false)
-                    ->fillForm(fn (Cursada $record): array => [
-                        'estado' => $record->estado,
-                        'nota_final' => $record->nota_final,
-                        'fecha_nota_final' => $record->fecha_nota_final?->toDateString(),
-                    ])
-                    ->schema([
-                        Select::make('estado')
-                            ->label('Estado')
-                            ->options([
-                                'cursando' => 'Cursando',
-                                'promocionado' => 'Promocionado',
-                                'regularizado' => 'Regularizado',
-                                'libre' => 'Libre',
-                                'ausente' => 'Ausente',
-                                'equivalencia' => 'Equivalencia',
-                            ])
-                            ->required(),
-                        TextInput::make('nota_final')
-                            ->label('Nota final')
-                            ->numeric()
-                            ->minValue(1)
-                            ->maxValue(10),
-                        DatePicker::make('fecha_nota_final')
-                            ->label('Fecha'),
-                        Textarea::make('motivo')
-                            ->label('Motivo de rectificación')
-                            ->required()
-                            ->maxLength(500),
-                    ])
-                    ->action(function (Cursada $record, array $data, RectificarCursadaAction $rectificarAction): void {
-                        /** @var User $actor */
-                        $actor = Auth::user();
-
-                        $rectificarAction->handle(
-                            cursada: $record,
-                            nuevoEstado: (string) $data['estado'],
-                            nuevaNota: isset($data['nota_final']) && $data['nota_final'] !== '' ? (float) $data['nota_final'] : null,
-                            actor: $actor,
-                            motivo: (string) $data['motivo'],
-                            fechaNota: $data['fecha_nota_final'] ?? null,
-                        );
-
-                        Notification::make()
-                            ->title('Cursada rectificada con respaldo en auditoría')
-                            ->success()
-                            ->send();
-                    }),
+                static::rectificarCursadaAction(),
             ]);
+    }
+
+    public static function rectificarCursadaAction(): Action
+    {
+        return Action::make('rectificarCursada')
+            ->label('Rectificar')
+            ->icon(Heroicon::OutlinedPencilSquare)
+            ->authorize(fn (Cursada $record): bool => Auth::user()?->can('update', $record) ?? false)
+            ->fillForm(fn (Cursada $record): array => [
+                'estado' => $record->estado,
+                'nota_final' => $record->nota_final !== null && (float) $record->nota_final === (float) (int) $record->nota_final
+                    ? (int) $record->nota_final
+                    : $record->nota_final,
+                'fecha_nota_final' => $record->fecha_nota_final?->toDateString(),
+                'motivo' => 'Carga de nota realizada por Sector Administrativo',
+            ])
+            ->schema([
+                Select::make('estado')
+                    ->label('Estado')
+                    ->options([
+                        'cursando' => 'Cursando',
+                        'promocionado' => 'Promocionado',
+                        'regularizado' => 'Regularizado',
+                        'libre' => 'Libre',
+                        'ausente' => 'Ausente',
+                        'equivalencia' => 'Equivalencia',
+                    ])
+                    ->required(),
+                TextInput::make('nota_final')
+                    ->label('Nota final')
+                    ->integer()
+                    ->minValue(1)
+                    ->maxValue(10)
+                    ->extraInputAttributes(['oninput' => "if (this.value.length > 2) this.value = this.value.slice(0, 2)"]),
+                DatePicker::make('fecha_nota_final')
+                    ->label('Fecha'),
+                Textarea::make('motivo')
+                    ->label('Motivo de rectificación')
+                    ->required()
+                    ->maxLength(500),
+            ])
+            ->action(function (Cursada $record, array $data, RectificarCursadaAction $rectificarAction): void {
+                /** @var User $actor */
+                $actor = Auth::user();
+
+                $rectificarAction->handle(
+                    cursada: $record,
+                    nuevoEstado: (string) $data['estado'],
+                    nuevaNota: isset($data['nota_final']) && $data['nota_final'] !== '' ? (float) $data['nota_final'] : null,
+                    actor: $actor,
+                    motivo: (string) $data['motivo'],
+                    fechaNota: $data['fecha_nota_final'] ?? null,
+                );
+
+                Notification::make()
+                    ->title('Cursada rectificada con respaldo en auditoría')
+                    ->success()
+                    ->send();
+            });
     }
 }

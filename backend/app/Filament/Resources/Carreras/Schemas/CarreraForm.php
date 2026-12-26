@@ -14,6 +14,7 @@ class CarreraForm
         return $schema
             ->components([
                 Section::make('Datos de la Carrera')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('odij_id')

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Cursos\RelationManagers;
 
 use App\Filament\Actions\CambiarCursoAlumnoAction;
 use App\Filament\Actions\VerPagosInscripcionAction;
+use App\Filament\Resources\Alumnos\AlumnoResource;
 use App\Models\Alumno;
 use App\Models\AlumnoCurso;
 use App\Models\Curso;
@@ -81,6 +82,9 @@ class AlumnosInscriptosRelationManager extends RelationManager
                     })
                     ->placeholder('Sin datos'),
             ])
+            ->recordUrl(fn (AlumnoCurso $record): ?string => $record->alumno && Gate::allows('update', $record->alumno)
+                ? AlumnoResource::getUrl('edit', ['record' => $record->alumno])
+                : null)
             ->recordActions([
                 CambiarCursoAlumnoAction::make(),
                 VerPagosInscripcionAction::make(),

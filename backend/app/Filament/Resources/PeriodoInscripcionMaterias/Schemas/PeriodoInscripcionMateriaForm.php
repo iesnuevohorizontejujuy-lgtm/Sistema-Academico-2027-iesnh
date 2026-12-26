@@ -16,6 +16,7 @@ class PeriodoInscripcionMateriaForm
         return $schema
             ->components([
                 Section::make('Configuración del Período')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('nombre')

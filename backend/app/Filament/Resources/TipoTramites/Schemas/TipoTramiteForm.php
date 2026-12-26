@@ -15,6 +15,7 @@ class TipoTramiteForm
         return $schema
             ->components([
                 Section::make('Configuración del Trámite')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('codigo')

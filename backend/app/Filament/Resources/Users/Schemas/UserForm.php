@@ -18,6 +18,7 @@ class UserForm
         return $schema
             ->components([
                 Section::make('Cuenta y Acceso')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')

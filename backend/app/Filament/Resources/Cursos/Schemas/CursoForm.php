@@ -18,6 +18,7 @@ class CursoForm
         return $schema
             ->components([
                 Section::make('Datos del Curso')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         Select::make('carrera_id')

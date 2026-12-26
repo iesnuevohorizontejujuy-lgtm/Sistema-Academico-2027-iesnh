@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Alumnos\RelationManagers;
 
 use App\Enums\Turno;
 use App\Filament\Actions\VerPagosInscripcionAction;
+use App\Filament\Resources\Cursos\CursoResource;
+use App\Models\AlumnoCurso;
 use App\Models\Curso;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
@@ -47,6 +49,9 @@ class AlumnoCursosRelationManager extends RelationManager
                     ->date('d/m/Y')
                     ->placeholder('Sin fecha'),
             ])
+            ->recordUrl(fn (AlumnoCurso $record): ?string => $record->curso && Gate::allows('update', $record->curso)
+                ? CursoResource::getUrl('edit', ['record' => $record->curso])
+                : null)
             ->recordActions([
                 VerPagosInscripcionAction::make(),
             ])
