@@ -6,7 +6,8 @@
     #fi-main-content .fi-resource-list-records-page .fi-ta-ctn,
     #fi-main-content .fi-resource-create-record-page .fi-page-content,
     #fi-main-content .fi-resource-edit-record-page .fi-page-content,
-    #fi-main-content .nomina-comision-tabla {
+    #fi-main-content .nomina-comision-tabla,
+    #fi-main-content .nomina-comision__resumen {
         margin-inline: var(--margen-recursos);
     }
 
